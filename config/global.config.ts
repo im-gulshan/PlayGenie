@@ -5,6 +5,7 @@ export interface GlobalConfig {
   browser: string;
   headless: boolean;
   defaultTimeout: number;
+  actionTimeout: number;
   navigationTimeout: number;
   apiTimeout: number;
   recordVideo: boolean;
@@ -33,6 +34,7 @@ const config: GlobalConfig = {
 
   // Timeouts
   defaultTimeout: 30000,
+  actionTimeout: 10000,
   navigationTimeout: 15000,
   apiTimeout: 10000,
 

@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -60,6 +60,10 @@ export class HeroPage extends BasePage {
     return this.isVisible(this.heroSection);
   }
 
+  async expectHeroVisible(): Promise<void> {
+    await expect(this.heroSection, 'Hero section should be visible').toBeVisible();
+  }
+
   async getNameText(): Promise<string> {
     return this.getText(this.nameBadge);
   }
@@ -90,6 +94,10 @@ export class HeroPage extends BasePage {
 
   async isProfileImageVisible(): Promise<boolean> {
     return this.isVisible(this.profileImage);
+  }
+
+  async expectProfileImageVisible(): Promise<void> {
+    await expect(this.profileImage, 'Profile image should be visible').toBeVisible();
   }
 
   async isScrollDownVisible(): Promise<boolean> {

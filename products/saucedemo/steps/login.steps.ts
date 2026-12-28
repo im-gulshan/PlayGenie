@@ -26,8 +26,7 @@ When('I log in as {string}', async function (username: string) {
 Then('the SauceDemo dashboard should be visible', async function () {
   this.logger.info('Validating that the Swag Labs dashboard heading is visible...');
   await this.pages.productsPage.waitForDashboard();
-  const isVisible = await this.pages.productsPage.isDashboardVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.productsPage.expectDashboardVisible();
   this.logger.info('Dashboard is successfully visible.');
 });
 

@@ -1,4 +1,4 @@
-﻿import { expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -8,8 +8,8 @@ When('I navigate to the Innovations section', async function () {
   await this.pages.innovationsPage.waitForSectionVisible();
 });
 
-When('I expand the first innovation item', async function () {
-  this.logger.info('Expanding the first innovation item');
+When('I toggle the first innovation item', async function () {
+  this.logger.info('Toggling the first innovation item');
   await this.pages.innovationsPage.expandItem(0);
 });
 
@@ -32,8 +32,12 @@ Then('the innovations section should show at least {int} items', async function 
 
 Then('the first innovation item should be expanded', async function () {
   this.logger.info('Verifying first innovation item is expanded');
-  const isExpanded = await this.pages.innovationsPage.isItemExpanded(0);
-  expect(isExpanded).toBe(true);
+  await this.pages.innovationsPage.expectItemExpanded(0);
+});
+
+Then('the first innovation item should be collapsed', async function () {
+  this.logger.info('Verifying first innovation item is collapsed');
+  await this.pages.innovationsPage.expectItemCollapsed(0);
 });
 
 Then('the innovation titles should include {string}', async function (expectedTitle: string) {
@@ -43,7 +47,10 @@ Then('the innovation titles should include {string}', async function (expectedTi
   for (let i = 0; i < count; i++) {
     titles.push(await this.pages.innovationsPage.getItemTitle(i));
   }
-  expect(titles.some((t) => t.includes(expectedTitle))).toBe(true);
+  expect(
+    titles.some((t) => t.includes(expectedTitle)),
+    `Expected innovation title containing "${expectedTitle}". Actual titles found: ${JSON.stringify(titles)}`,
+  ).toBe(true);
 });
 
 Then('all expected innovation titles should be present', async function () {
@@ -53,7 +60,11 @@ Then('all expected innovation titles should be present', async function () {
   for (let i = 0; i < count; i++) {
     titles.push(await this.pages.innovationsPage.getItemTitle(i));
   }
-  for (const expected of portfolioData.innovations.items) {
-    expect(titles.some((t) => t.includes(expected))).toBe(true);
-  }
+  const missing = portfolioData.innovations.items.filter(
+    (expected: string) => !titles.some((t) => t.includes(expected)),
+  );
+  expect(
+    missing,
+    `Missing innovation titles: ${JSON.stringify(missing)}. Actual titles found: ${JSON.stringify(titles)}`,
+  ).toEqual([]);
 });

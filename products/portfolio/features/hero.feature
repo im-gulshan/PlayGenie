@@ -12,7 +12,7 @@ Feature: Portfolio Hero Section
   Scenario: Hero section displays correct stats
     Then the stats should show "7+" years of experience
     And the stats should show "4" domains
-    And the stats should show "6+" innovations
+    And the stats should show "7+" innovations
 
   Scenario: Hero section email link is correct
     Then the email link should point to "gulshan.sdet@gmail.com"

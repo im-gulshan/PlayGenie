@@ -1,4 +1,4 @@
-﻿import { expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -9,8 +9,7 @@ Given('I am on the portfolio homepage', async function () {
 
 Then('the hero section should be visible', async function () {
   this.logger.info('Verifying hero section is visible');
-  const isVisible = await this.pages.heroPage.isHeroVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.heroPage.expectHeroVisible();
 });
 
 Then('the name {string} should be displayed', async function (expectedName: string) {
@@ -39,8 +38,7 @@ Then('the stats should show {string} innovations', async function (expected: str
 
 Then('the profile image should be visible', async function () {
   this.logger.info('Verifying profile image is visible');
-  const isVisible = await this.pages.heroPage.isProfileImageVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.heroPage.expectProfileImageVisible();
 });
 
 Then('the email link should point to {string}', async function (expectedEmail: string) {

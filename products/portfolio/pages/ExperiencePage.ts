@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -32,6 +32,10 @@ export class ExperiencePage extends BasePage {
 
   async isSectionVisible(): Promise<boolean> {
     return this.isVisible(this.experienceSection);
+  }
+
+  async expectSectionVisible(): Promise<void> {
+    await expect(this.experienceSection, 'Experience section should be visible').toBeVisible();
   }
 
   async getSectionHeading(): Promise<string> {
@@ -87,6 +91,11 @@ export class ExperiencePage extends BasePage {
     } catch {
       return false;
     }
+  }
+
+  async expectCardExpanded(index: number): Promise<void> {
+    const list = this.experienceSection.locator('ul').nth(index);
+    await expect(list, `Experience card at index ${index} should be expanded`).toBeVisible();
   }
 
   async waitForSectionVisible(): Promise<void> {

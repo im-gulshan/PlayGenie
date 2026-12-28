@@ -1,4 +1,4 @@
-﻿import { expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -11,8 +11,7 @@ When('I navigate to the Experience section', async function () {
 
 Then('the Experience section should be visible', async function () {
   this.logger.info('Verifying Experience section is visible');
-  const isVisible = await this.pages.experiencePage.isSectionVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.experiencePage.expectSectionVisible();
 });
 
 Then('the Experience section heading should be {string}', async function (expected: string) {
@@ -55,8 +54,7 @@ When('I click on the second experience card', async function () {
 
 Then('the second experience card should be expanded', async function () {
   this.logger.info('Verifying second experience card is expanded');
-  const isExpanded = await this.pages.experiencePage.isCardExpanded(1);
-  expect(isExpanded).toBe(true);
+  await this.pages.experiencePage.expectCardExpanded(1);
 });
 
 Then('all company names from the expected list should be present', async function () {

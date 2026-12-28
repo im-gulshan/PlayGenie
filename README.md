@@ -74,13 +74,22 @@ Clean imports using TypeScript path aliases:
 ## 🚀 How to Add a New Product (e.g., Product C)
 Adding a new product does **not** require modifying `core`, or any other product. We provide a CLI script to instantly scaffold a new product's folder structure, generate template files, and inject the new profile into `cucumber.js` and `package.json`.
 
+> **Prerequisite:** Make sure dependencies are installed (`npm install`).
+
 ```bash
+# macOS / Linux / Git Bash
 npm run generate:product -- --name productC
+
+# Windows PowerShell (avoids PowerShell stripping the `--` separator)
+npx tsx scripts/generate-product.ts --name productC
+# or: npm run generate:product "--" --name productC
 ```
 
+> **Note:** The generator lowercases the product name (e.g., `productC` → `productc`). It only scaffolds files—it does not run tests.
+
 1. **Scaffold:** Run the command above.
-2. **Author:** Add your pages to `products/product-c/pages/` and step definitions to `products/product-c/steps/`.
-3. **Execute:** Run `npm run test:productC`.
+2. **Author:** Add your pages to `products/productc/pages/` and step definitions to `products/productc/steps/`.
+3. **Execute:** Run `npm run test:productc`.
 
 ---
 

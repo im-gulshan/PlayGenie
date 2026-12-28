@@ -1,4 +1,4 @@
-﻿import { expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -31,14 +31,12 @@ Then('the Contact section heading should be {string}', async function (expected:
 
 Then('the availability status badge should be visible', async function () {
   this.logger.info('Verifying availability status badge is visible');
-  const isVisible = await this.pages.contactPage.isStatusBadgeVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.contactPage.expectStatusBadgeVisible();
 });
 
 Then('the email contact card should be visible', async function () {
   this.logger.info('Verifying email contact card is visible');
-  const isVisible = await this.pages.contactPage.isEmailCardVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.contactPage.expectEmailCardVisible();
 });
 
 Then('the email contact link should point to {string}', async function (expectedEmail: string) {
