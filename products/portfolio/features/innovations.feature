@@ -1,4 +1,4 @@
-﻿@portfolio @innovations
+@portfolio @innovations
 Feature: Portfolio Innovations Section
   As a visitor
   I want to view the innovations section
@@ -23,6 +23,9 @@ Feature: Portfolio Innovations Section
   Scenario: Karate AI Agent innovation is listed
     Then the innovation titles should include "Karate AI Agent"
 
-  Scenario: Expanding an innovation item reveals its description
-    When I expand the first innovation item
+  Scenario: First innovation item is expanded by default and toggles properly
+    Then the first innovation item should be expanded
+    When I toggle the first innovation item
+    Then the first innovation item should be collapsed
+    When I toggle the first innovation item
     Then the first innovation item should be expanded

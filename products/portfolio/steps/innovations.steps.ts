@@ -8,8 +8,8 @@ When('I navigate to the Innovations section', async function () {
   await this.pages.innovationsPage.waitForSectionVisible();
 });
 
-When('I expand the first innovation item', async function () {
-  this.logger.info('Expanding the first innovation item');
+When('I toggle the first innovation item', async function () {
+  this.logger.info('Toggling the first innovation item');
   await this.pages.innovationsPage.expandItem(0);
 });
 
@@ -33,6 +33,11 @@ Then('the innovations section should show at least {int} items', async function 
 Then('the first innovation item should be expanded', async function () {
   this.logger.info('Verifying first innovation item is expanded');
   await this.pages.innovationsPage.expectItemExpanded(0);
+});
+
+Then('the first innovation item should be collapsed', async function () {
+  this.logger.info('Verifying first innovation item is collapsed');
+  await this.pages.innovationsPage.expectItemCollapsed(0);
 });
 
 Then('the innovation titles should include {string}', async function (expectedTitle: string) {

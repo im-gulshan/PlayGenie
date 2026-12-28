@@ -56,12 +56,16 @@ export class InnovationsPage extends BasePage {
     await this.safeClick(this.accordionItems.nth(index));
   }
 
+  private getExpandedContent(index: number): Locator {
+    return this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
+  }
+
   /**
    * Check if the nth accordion item is expanded.
-   * When expanded, a description paragraph appears inside the item.
+   * When expanded, a description container appears inside the card.
    */
   async isItemExpanded(index: number): Promise<boolean> {
-    const descEl = this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
+    const descEl = this.getExpandedContent(index);
     try {
       return await descEl.isVisible();
     } catch {
@@ -70,8 +74,13 @@ export class InnovationsPage extends BasePage {
   }
 
   async expectItemExpanded(index: number): Promise<void> {
-    const descEl = this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
+    const descEl = this.getExpandedContent(index);
     await expect(descEl, `Innovation item at index ${index} should be expanded`).toBeVisible();
+  }
+
+  async expectItemCollapsed(index: number): Promise<void> {
+    const descEl = this.getExpandedContent(index);
+    await expect(descEl, `Innovation item at index ${index} should be collapsed`).toBeHidden();
   }
 
   async waitForSectionVisible(): Promise<void> {
