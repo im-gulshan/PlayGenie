@@ -54,7 +54,7 @@ export interface ${productName.charAt(0).toUpperCase() + productName.slice(1)}Co
 }
 
 const envName = process.env.TEST_ENV || 'qa';
-const envConfig: EnvironmentConfig = require(\`@config/env/\${envName}\`).default;
+const envConfig: EnvironmentConfig = require(\`../../../config/env/\${envName}\`).default;
 
 const config = createProductConfig<${productName.charAt(0).toUpperCase() + productName.slice(1)}Config>(envConfig, {
   productName: '${productName}',
@@ -206,12 +206,10 @@ if (fs.existsSync(cucumberJsPath)) {
     // Find the last closing brace
     const lastBraceIndex = cucumberJs.lastIndexOf('}');
     if (lastBraceIndex !== -1) {
-      cucumberJs =
-        cucumberJs.slice(0, lastBraceIndex) +
-        `,\n` +
-        newProfile +
-        `\n` +
-        cucumberJs.slice(lastBraceIndex);
+      const beforeBrace = cucumberJs.slice(0, lastBraceIndex).trimEnd();
+      const lastChar = beforeBrace[beforeBrace.length - 1];
+      const separator = lastChar === ',' || lastChar === '{' ? '\n\n' : ',\n\n';
+      cucumberJs = beforeBrace + separator + newProfile + ',\n' + cucumberJs.slice(lastBraceIndex);
       fs.writeFileSync(cucumberJsPath, cucumberJs);
     }
   }
