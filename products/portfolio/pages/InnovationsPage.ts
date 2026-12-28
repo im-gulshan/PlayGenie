@@ -1,4 +1,4 @@
-﻿import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -13,7 +13,7 @@ export class InnovationsPage extends BasePage {
   readonly sectionHeading: Locator;
   readonly sectionSubtitle: Locator;
   readonly accordionItems: Locator;
-  readonly firtInnovationExpand: Locator;
+  readonly accordionCards: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
@@ -25,7 +25,7 @@ export class InnovationsPage extends BasePage {
     this.accordionItems = page.locator(
       "//span[contains(@class, 'text-sm sm:text-base leading-snug')]",
     );
-    this.firtInnovationExpand = page.locator("//div[@class='overflow-hidden']");
+    this.accordionCards = page.locator('#innovations div.rounded-xl.border.overflow-hidden');
   }
 
   async isSectionVisible(): Promise<boolean> {
@@ -61,12 +61,17 @@ export class InnovationsPage extends BasePage {
    * When expanded, a description paragraph appears inside the item.
    */
   async isItemExpanded(index: number): Promise<boolean> {
-    const descEl = this.firtInnovationExpand;
+    const descEl = this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
     try {
       return await descEl.isVisible();
     } catch {
       return false;
     }
+  }
+
+  async expectItemExpanded(index: number): Promise<void> {
+    const descEl = this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
+    await expect(descEl, `Innovation item at index ${index} should be expanded`).toBeVisible();
   }
 
   async waitForSectionVisible(): Promise<void> {

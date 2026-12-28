@@ -1,4 +1,4 @@
-﻿import { expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -25,20 +25,17 @@ When('I click the scroll to top button', async function () {
 
 Then('the sticky tab navigation should be visible', async function () {
   this.logger.info('Verifying sticky tab navigation is visible');
-  const isVisible = await this.pages.navigationPage.isStickyTabBarVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.navigationPage.expectStickyTabBarVisible();
 });
 
 Then('the theme toggle button should be visible', async function () {
   this.logger.info('Verifying theme toggle button is visible');
-  const isVisible = await this.pages.navigationPage.isThemeToggleVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.navigationPage.expectThemeToggleVisible();
 });
 
 Then('the scroll to top button should be visible', async function () {
   this.logger.info('Verifying scroll to top button is visible');
-  const isVisible = await this.pages.navigationPage.isScrollToTopVisible();
-  expect(isVisible).toBe(true);
+  await this.pages.navigationPage.expectScrollToTopVisible();
 });
 
 Then('the tab navigation should contain all expected tabs', async function () {

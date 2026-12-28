@@ -1,4 +1,4 @@
-﻿import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -84,8 +84,16 @@ export class ContactPage extends BasePage {
     return this.isVisible(this.statusBadge);
   }
 
+  async expectStatusBadgeVisible(): Promise<void> {
+    await expect(this.statusBadge, 'Availability status badge should be visible').toBeVisible();
+  }
+
   async isEmailCardVisible(): Promise<boolean> {
     return this.isVisible(this.emailCard);
+  }
+
+  async expectEmailCardVisible(): Promise<void> {
+    await expect(this.emailCard, 'Email contact card should be visible').toBeVisible();
   }
 
   async isLinkedInCardVisible(): Promise<boolean> {

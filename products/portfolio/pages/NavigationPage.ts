@@ -1,4 +1,4 @@
-﻿import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -67,12 +67,24 @@ export class NavigationPage extends BasePage {
     return this.isVisible(this.stickyTabBar);
   }
 
+  async expectStickyTabBarVisible(): Promise<void> {
+    await expect(this.stickyTabBar, 'Sticky tab navigation should be visible').toBeVisible();
+  }
+
   async isScrollToTopVisible(): Promise<boolean> {
     return this.isVisible(this.scrollToTopButton);
   }
 
+  async expectScrollToTopVisible(): Promise<void> {
+    await expect(this.scrollToTopButton, 'Scroll to top button should be visible').toBeVisible();
+  }
+
   async isThemeToggleVisible(): Promise<boolean> {
     return this.isVisible(this.themeToggleButton);
+  }
+
+  async expectThemeToggleVisible(): Promise<void> {
+    await expect(this.themeToggleButton, 'Theme toggle button should be visible').toBeVisible();
   }
 
   async getBrandName(): Promise<string> {

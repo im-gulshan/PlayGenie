@@ -58,6 +58,12 @@ export class SkillsPage extends BasePage {
   async clickCategory(categoryName: string): Promise<void> {
     this.logger.info(`Clicking skill category: ${categoryName}`);
     const btn = this.desktopCategoryButtons.filter({ hasText: categoryName }).first();
+    if ((await btn.count()) === 0) {
+      const available = await this.getCategoryNames();
+      throw new Error(
+        `Skill category "${categoryName}" not found. Available categories: ${JSON.stringify(available)}`,
+      );
+    }
     await this.safeClick(btn);
   }
 

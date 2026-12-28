@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -29,6 +29,13 @@ export class ProductsPage extends BasePage {
 
   async isDashboardVisible(): Promise<boolean> {
     return this.isVisible(this.dashboardHeading);
+  }
+
+  async expectDashboardVisible(): Promise<void> {
+    await expect(
+      this.dashboardHeading,
+      'SauceDemo dashboard heading should be visible',
+    ).toBeVisible();
   }
 
   async waitForDashboard(): Promise<void> {

@@ -1,4 +1,4 @@
-﻿import { expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -38,7 +38,11 @@ Then('all expected institution names should be present', async function () {
   for (let i = 0; i < count; i++) {
     names.push(await this.pages.educationPage.getInstitutionName(i));
   }
-  for (const expected of portfolioData.education.institutions) {
-    expect(names.some((n) => n.includes(expected.split(',')[0]))).toBe(true);
-  }
+  const missing = portfolioData.education.institutions.filter(
+    (expected: string) => !names.some((n) => n.includes(expected.split(',')[0])),
+  );
+  expect(
+    missing,
+    `Missing institutions: ${JSON.stringify(missing)}. Actual institutions found: ${JSON.stringify(names)}`,
+  ).toEqual([]);
 });

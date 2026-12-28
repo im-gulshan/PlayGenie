@@ -28,9 +28,13 @@ Then('the Skills section heading should be {string}', async function (expected: 
 Then('the skills category tabs should contain all expected categories', async function () {
   this.logger.info('Verifying all expected skill category tabs are present');
   const categories = await this.pages.skillsPage.getCategoryNames();
-  for (const expected of portfolioData.skills.categories) {
-    expect(categories.some((c) => c.includes(expected))).toBe(true);
-  }
+  const missing = portfolioData.skills.categories.filter(
+    (expected: string) => !categories.some((actual) => actual.includes(expected)),
+  );
+  expect(
+    missing,
+    `Missing skill categories: ${JSON.stringify(missing)}. Actual categories found: ${JSON.stringify(categories)}`,
+  ).toEqual([]);
 });
 
 Then('there should be {int} skill category tabs', async function (expectedCount: number) {
