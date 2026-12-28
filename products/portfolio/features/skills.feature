@@ -1,4 +1,4 @@
-﻿@portfolio @skills
+@portfolio @skills
 Feature: Portfolio Skills Section
   As a visitor
   I want to view the skills section
@@ -14,8 +14,8 @@ Feature: Portfolio Skills Section
   Scenario: Skills section has all expected category tabs
     Then the skills category tabs should contain all expected categories
 
-  Scenario: Skills section has 5 category tabs
-    Then there should be 5 skill category tabs
+  Scenario: Skills section has 6 category tabs
+    Then there should be 6 skill category tabs
 
   Scenario: Default category shows skill tags
     Then the skill tags should be displayed
@@ -25,17 +25,18 @@ Feature: Portfolio Skills Section
     Then the skill tags should be displayed
 
     Examples:
-      | category              |
-      | Programming Languages |
-      | Automation Testing    |
-      | Performance Testing   |
-      | Manual Testing        |
-      | API Testing           |
+      | category             |
+      | AI & Modern Testing  |
+      | Programming Language |
+      | Automation           |
+      | API Testing          |
+      | Performance Testing  |
+      | Tools                |
 
-  Scenario: Programming Languages category includes Java
-    When I click the "Programming Languages" skills category
+  Scenario: Programming Language category includes Java
+    When I click the "Programming Language" skills category
     Then the skill tags should include "Java"
 
-  Scenario: Automation Testing category includes Playwright
-    When I click the "Automation Testing" skills category
+  Scenario: Automation category includes Playwright
+    When I click the "Automation" skills category
     Then the skill tags should include "Playwright"
