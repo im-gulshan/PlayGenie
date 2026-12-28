@@ -84,13 +84,16 @@ Before(async function (scenario: ITestCaseHookParameter) {
   }
 
   this.page = await this.context.newPage();
+  this.page.setDefaultTimeout(config.actionTimeout);
   this.page.setDefaultNavigationTimeout(config.navigationTimeout);
   this.request = await request.newContext();
 });
 
 After(async function (scenario: ITestCaseHookParameter) {
   if (scenario.result?.status === Status.FAILED) {
-    this.logger.error(`Scenario failed: ${scenario.pickle.name}`);
+    const currentUrl = this.page && !this.page.isClosed() ? this.page.url() : 'unavailable';
+    this.logger.error(`Scenario failed: ${scenario.pickle.name} (URL: ${currentUrl})`);
+    this.attach(`Failure URL: ${currentUrl}`, 'text/plain');
 
     // Capture screenshot on failure
     const screenshot = await this.page.screenshot({ fullPage: true });
