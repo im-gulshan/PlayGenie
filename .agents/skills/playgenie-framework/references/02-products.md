@@ -52,10 +52,10 @@ read this document first.
 | File | Purpose |
 |---|---|
 | [`pages/PageManager.ts`](../../../products/portfolio/pages/PageManager.ts) | Aggregates all 8 page objects. Instantiated once per scenario in `support/hooks.ts`. Access via `this.pages.<pageName>` in step files. |
-| [`pages/NavigationPage.ts`](../../../products/portfolio/pages/NavigationPage.ts) | Section tab navigation, header nav links, theme toggle, scroll-to-top button, brand name. Also temporarily holds theme toggle interactions pending refactor. |
+| [`pages/NavigationPage.ts`](../../../products/portfolio/pages/NavigationPage.ts) | Section tab navigation, header nav links, theme toggle, scroll-to-top button, brand name. |
 | [`pages/HeroPage.ts`](../../../products/portfolio/pages/HeroPage.ts) | Hero section: name, role, company, stats (years experience, domains, innovations), email, LinkedIn link, page title. |
 | [`pages/ExperiencePage.ts`](../../../products/portfolio/pages/ExperiencePage.ts) | Experience section: company cards, job roles, employment periods. Companies: S&P Global, TCS, Amazon. |
-| [`pages/SkillsPage.ts`](../../../products/portfolio/pages/SkillsPage.ts) | Skills section: category tabs (Programming Languages, Automation Testing, Performance Testing, Manual Testing, API Testing) and skill items within each category. |
+| [`pages/SkillsPage.ts`](../../../products/portfolio/pages/SkillsPage.ts) | Skills section: 6 category tabs (AI & Modern Testing, Programming Language, Automation, API Testing, Performance Testing, Tools) and skill items within each category. |
 | [`pages/ProjectsPage.ts`](../../../products/portfolio/pages/ProjectsPage.ts) | Projects section: project cards, GitHub URLs, technology tags. |
 | [`pages/InnovationsPage.ts`](../../../products/portfolio/pages/InnovationsPage.ts) | Innovations section: list of 6 innovation items. |
 | [`pages/EducationPage.ts`](../../../products/portfolio/pages/EducationPage.ts) | Education section: institutions and degree names. |
@@ -67,14 +67,14 @@ read this document first.
 
 | File | Tags | Scenarios covered |
 |---|---|---|
-| [`features/hero.feature`](../../../products/portfolio/features/hero.feature) | `@portfolio @regression` | Hero section content — name, role, company, stats, social links, page title |
-| [`features/navigation.feature`](../../../products/portfolio/features/navigation.feature) | `@portfolio @smoke` | Tab navigation, header nav links, sticky nav visibility, scroll-to-top, brand name |
-| [`features/experience.feature`](../../../products/portfolio/features/experience.feature) | `@portfolio @regression` | Experience section — subtitle, company names, roles, periods |
-| [`features/skills.feature`](../../../products/portfolio/features/skills.feature) | `@portfolio @regression` | Skills section — subtitle, category tabs, skill items per category |
-| [`features/projects.feature`](../../../products/portfolio/features/projects.feature) | `@portfolio @regression` | Projects section — subtitle, project names, GitHub links |
-| [`features/innovations.feature`](../../../products/portfolio/features/innovations.feature) | `@portfolio @regression` | Innovations section — subtitle, innovation item names |
-| [`features/education.feature`](../../../products/portfolio/features/education.feature) | `@portfolio @regression` | Education section — subtitle, institution names, degree names |
-| [`features/contact.feature`](../../../products/portfolio/features/contact.feature) | `@portfolio @regression` | Contact section — status badge, heading, location, email, social links, copyright |
+| [`features/hero.feature`](../../../products/portfolio/features/hero.feature) | `@portfolio @hero @smoke` | Hero section content — name, stats (`7+` years, `4` domains, `7+` innovations), email, LinkedIn link, page title |
+| [`features/navigation.feature`](../../../products/portfolio/features/navigation.feature) | `@portfolio @navigation @smoke` | Tab navigation, header nav links, sticky nav visibility, scroll-to-top, brand name |
+| [`features/experience.feature`](../../../products/portfolio/features/experience.feature) | `@portfolio @experience` | Experience section — subtitle, company names, roles, periods |
+| [`features/skills.feature`](../../../products/portfolio/features/skills.feature) | `@portfolio @skills` | Skills section — 6 category tabs and skill tags per category |
+| [`features/projects.feature`](../../../products/portfolio/features/projects.feature) | `@portfolio @projects` | Projects section — subtitle, project names, GitHub links |
+| [`features/innovations.feature`](../../../products/portfolio/features/innovations.feature) | `@portfolio @innovations` | Innovations section — at least 6 items, expected titles, first item default-expanded & toggle behavior |
+| [`features/education.feature`](../../../products/portfolio/features/education.feature) | `@portfolio @education` | Education section — subtitle, institution names, degree names |
+| [`features/contact.feature`](../../../products/portfolio/features/contact.feature) | `@portfolio @contact` | Contact section — status badge, heading, location, email, social links, copyright |
 | [`features/theme_toggle.feature`](../../../products/portfolio/features/theme_toggle.feature) | `@portfolio @theme` | Dark/light mode toggle — button presence, toggle switching, toggle back |
 
 ---
@@ -143,7 +143,7 @@ read this document first.
 
 | File | Purpose |
 |---|---|
-| [`support/hooks.ts`](../../../products/saucedemo/support/hooks.ts) | Product-level `Before` hook. Sets `this.sharedData.productName = 'saucedemo'` and creates `PageManager`. |
+| [`support/hooks.ts`](../../../products/saucedemo/support/hooks.ts) | Product-level `Before` hook. Sets `this.sharedData.productName = 'SauceDemo'` and creates `PageManager`. |
 | [`support/types.ts`](../../../products/saucedemo/support/types.ts) | Defines `SauceDemoWorld` (extends `CustomWorld`, narrows `pages` to `PageManager`) and `SauceDemoSharedState` (`productName?`, `firstProdName?`, `allProductsName?: string[]`). |
 | [`support/steps.ts`](../../../products/saucedemo/support/steps.ts) | Typed wrappers for `Given`, `When`, `Then` bound to `SauceDemoWorld`. All saucedemo step files MUST import from here. |
 
@@ -167,8 +167,8 @@ read this document first.
 
 | File | Tags | Scenarios covered |
 |---|---|---|
-| [`features/login.feature`](../../../products/saucedemo/features/login.feature) | `@saucedemo @smoke @login` | Login with valid credentials, invalid credentials, locked-out user |
-| [`features/product_validation.feature`](../../../products/saucedemo/features/product_validation.feature) | `@saucedemo @regression` | Product listing, sorting, add to cart, checkout flow, order confirmation |
+| [`features/login.feature`](../../../products/saucedemo/features/login.feature) | `@saucedemo @login @smoke` | Login with valid credentials, invalid credentials, locked-out user |
+| [`features/product_validation.feature`](../../../products/saucedemo/features/product_validation.feature) | `@saucedemo @purchase` | Product listing, sorting, add to cart, checkout flow, order confirmation |
 
 ---
 

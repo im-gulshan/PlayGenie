@@ -15,11 +15,13 @@ Think of **`this`** as a **personal tray** Cucumber gives to every scenario when
 ```text
 BeforeAll        ──► 1 globalBrowser per worker
 Core Before #1   ──► Cucumber creates a fresh CustomWorld (this)
-                     Adds isolated BrowserContext + this.page (single tab) + this.logger
+                     Sets this.logger with [pid:<pid>] [<id8>] (matches trace-<id>.zip)
+                     Adds isolated BrowserContext + this.page (single tab) + logs START
 Product Before #2──► this.pages = new PageManager(this.page, this.logger)
 Step runs        ──► this.pages.contactPage.waitForSectionVisible()
 ContactPage.ts   ──► this.waitForVisible(this.contactSection)
 BasePage.ts      ──► await expect(locator).toBeVisible()
+AfterStep/After  ──► Logs FAILED step (or Before hook), URL, trace path, clean error, or PASSED (duration)
 ```
 
 ---

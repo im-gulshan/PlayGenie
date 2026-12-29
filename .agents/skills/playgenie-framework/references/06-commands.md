@@ -1,7 +1,7 @@
 # 06 — Commands & Execution Guide
 
 All commands assume you are in the project root:
-`d:\GoogleAntiGravity\Playwright-Framework\`
+`d:\LearnPlaywright\PlayGenie\`
 
 ---
 
@@ -24,12 +24,14 @@ These map internally to `cucumber-js -p <profile>`.
 Set `TEST_ENV` to switch the target environment. This loads the corresponding
 file from `config/env/`.
 
+> **Note:** `config/env/` currently only includes `qa.ts`. Add a matching file (e.g., `config/env/uat.ts`) before running with another `TEST_ENV` value.
+
 ```powershell
 # Windows PowerShell
-$env:TEST_ENV="uat"; npm run test:saucedemo
+$env:TEST_ENV="qa"; npm run test:saucedemo
 
 # Linux / Mac
-TEST_ENV=uat npm run test:saucedemo
+TEST_ENV=qa npm run test:saucedemo
 TEST_ENV=qa npm run test:portfolio
 ```
 
@@ -74,10 +76,10 @@ npx cucumber-js -p saucedemo --tags "@smoke"
 npx cucumber-js -p portfolio --tags "@smoke"
 
 # Run multiple tags (OR)
-npx cucumber-js -p saucedemo --tags "@admin or @sales"
+npx cucumber-js -p portfolio --tags "@hero or @skills"
 
 # Exclude a tag (NOT)
-npx cucumber-js -p saucedemo --tags "not @regression"
+npx cucumber-js -p saucedemo --tags "not @purchaseMultipleProduct"
 
 # Combine tags (AND)
 npx cucumber-js -p portfolio --tags "@portfolio and @smoke"
@@ -93,11 +95,11 @@ npx cucumber-js -p portfolio --tags "@navigation"
 Override the parallelism defined in `cucumber.js`:
 
 ```bash
-# Run with 4 parallel workers
-npm run test:saucedemo -- --parallel 4
+# Run with 4 parallel workers (use npx directly to avoid Windows/npm flag parsing issues)
+npx cucumber-js -p saucedemo --parallel 4
 
 # Run serially (1 worker) for debugging
-npm run test:portfolio -- --parallel 1
+npx cucumber-js -p portfolio --parallel 1
 ```
 
 ---
@@ -137,16 +139,25 @@ Artifacts (screenshots, traces, videos) are saved to `reports/artifacts/`.
 
 ## Logging
 
+Default log level is **`info`**. Control level or format via environment variables:
+
 ```bash
-# Set log level (error | warn | info | http | debug)
+# Include debug locator/action timing logs
 LOG_LEVEL=debug npm run test:portfolio
-LOG_LEVEL=info npm run test:saucedemo
+
+# Structured JSON output (for ELK / Datadog / Loki)
+LOG_FORMAT=json npm run test:saucedemo
+```
+
+```powershell
+# Windows PowerShell
+$env:LOG_LEVEL="debug"; npm run test:portfolio
 ```
 
 Log output locations:
-- **Console** — colorized locally, plain text in CI
-- **`logs/error.log`** — error level only (5MB max, 5 file rotations)
-- **`logs/combined.log`** — all log levels (5MB max, 5 file rotations)
+- **Console** — colorized locally, plain aligned text in CI
+- **`logs/error.log`** — error level only (includes failed phase/step, URL, trace path, and sanitized error; 5MB max, 5 file rotations)
+- **`logs/combined.log`** — all enabled levels, `RUN START`/`RUN END` banners, correlation prefix `[pid:<pid>] [<id8>]`, and automatic end-of-run feature summary table (5MB max, 5 file rotations)
 
 ---
 
@@ -158,7 +169,7 @@ After running tests, generate a rich HTML report from the Cucumber JSON output:
 npm run report
 ```
 
-- Input: auto-discovers all `reports/*-report.json` files
+- Input: auto-discovers all `reports/*-report.json` files (strips ANSI codes and `node_modules/` stack frames before generating)
 - Output: `reports/html-report/`
 
 JSON reports are generated automatically at end of each test run:

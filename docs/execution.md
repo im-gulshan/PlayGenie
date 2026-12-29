@@ -153,11 +153,30 @@ docker run --rm playgenie npm run test:saucedemo -- --tags "@smoke"
 
 ## 10. Logging
 Winston logs are written to:
-- **Console** — colorized, timestamped output
-- `logs/error.log` — errors only
-- `logs/combined.log` — all log levels
+- **Console** — colorized locally, plain aligned text in CI/Jenkins
+- `logs/error.log` — errors only (includes failed step, URL, trace path, and sanitized error)
+- `logs/combined.log` — all enabled levels (`RUN START`/`RUN END` banners, scenario lifecycle, actions, and end-of-run feature summary table)
 
-Control log level via `LOG_LEVEL` environment variable:
+Each scenario line includes `[pid:<pid>] [<id8>]`. The `<id8>` prefix matches the first 8 characters of `reports/artifacts/trace-<id>.zip`.
+
+Default log level is **`info`**. Control level or format via environment variables:
 ```bash
+# Linux / Mac — include debug locator/step timing logs
 LOG_LEVEL=debug npm run test:saucedemo
+
+# Structured JSON output (for log aggregators like ELK/Datadog/Loki)
+LOG_FORMAT=json npm run test:saucedemo
 ```
+
+```powershell
+# Windows (PowerShell)
+$env:LOG_LEVEL="debug"; npm run test:saucedemo
+$env:LOG_FORMAT="json"; npm run test:saucedemo
+```
+
+> **Feature Execution Summary:** Registered via `./core/reporting/summary-formatter.js` in `cucumber.js`. At the end of every run (after all parallel workers finish), it automatically logs a single aligned table (`Passed`, `Failed`, `Skipped`, `Total`, `Duration`) per feature file to both the console and `logs/combined.log`.
+
+**Logging ownership standard:**
+- `core/browser/hooks.ts` owns scenario/step lifecycle (`START`, `PASS`/`FAIL` + duration, failed step, URL, trace path, sanitized error)
+- `core/pages/BasePage.ts` logs Playwright actions at `debug` level (1 line with elapsed ms)
+- Page objects & steps log only domain actions or meaningful runtime values (avoid duplicating Gherkin step text)
