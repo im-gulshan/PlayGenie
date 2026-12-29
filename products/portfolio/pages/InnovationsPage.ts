@@ -28,10 +28,6 @@ export class InnovationsPage extends BasePage {
     this.accordionCards = page.locator('#innovations div.rounded-xl.border.overflow-hidden');
   }
 
-  async isSectionVisible(): Promise<boolean> {
-    return this.isVisible(this.innovationsSection);
-  }
-
   async getSectionHeading(): Promise<string> {
     return this.getText(this.sectionHeading);
   }
@@ -52,25 +48,12 @@ export class InnovationsPage extends BasePage {
    * Expand the nth accordion item.
    */
   async expandItem(index: number): Promise<void> {
-    this.logger.info(`Expanding innovation item at index: ${index}`);
+    this.logger.info(`Toggling innovation item at index: ${index}`);
     await this.safeClick(this.accordionItems.nth(index));
   }
 
   private getExpandedContent(index: number): Locator {
     return this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
-  }
-
-  /**
-   * Check if the nth accordion item is expanded.
-   * When expanded, a description container appears inside the card.
-   */
-  async isItemExpanded(index: number): Promise<boolean> {
-    const descEl = this.getExpandedContent(index);
-    try {
-      return await descEl.isVisible();
-    } catch {
-      return false;
-    }
   }
 
   async expectItemExpanded(index: number): Promise<void> {

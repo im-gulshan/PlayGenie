@@ -27,19 +27,11 @@ export class ProductsPage extends BasePage {
     await this.safeClick(this.clickOnCart);
   }
 
-  async isDashboardVisible(): Promise<boolean> {
-    return this.isVisible(this.dashboardHeading);
-  }
-
   async expectDashboardVisible(): Promise<void> {
     await expect(
       this.dashboardHeading,
       'SauceDemo dashboard heading should be visible',
     ).toBeVisible();
-  }
-
-  async waitForDashboard(): Promise<void> {
-    await this.waitForVisible(this.dashboardHeading, 5000);
   }
 
   async selectMultipleProduct(n: number): Promise<string[]> {

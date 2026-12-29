@@ -1,4 +1,4 @@
-﻿import { Page, Locator } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -26,10 +26,6 @@ export class EducationPage extends BasePage {
     this.educationCards = page.locator(
       "//div[contains(@class, 'flex items-start justify-between')]//span[contains(@class, '700')]",
     );
-  }
-
-  async isSectionVisible(): Promise<boolean> {
-    return this.isVisible(this.educationSection);
   }
 
   async getSectionHeading(): Promise<string> {

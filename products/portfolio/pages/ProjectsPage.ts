@@ -1,4 +1,4 @@
-﻿import { Page, Locator } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -28,10 +28,6 @@ export class ProjectsPage extends BasePage {
     this.projectCards = page.locator('#projects [class*="group"]');
     // GitHub links within the section
     this.githubLinks = page.locator('#projects a[href*="github.com"]');
-  }
-
-  async isSectionVisible(): Promise<boolean> {
-    return this.isVisible(this.projectsSection);
   }
 
   async getSectionHeading(): Promise<string> {

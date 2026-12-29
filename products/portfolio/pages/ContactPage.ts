@@ -50,10 +50,6 @@ export class ContactPage extends BasePage {
     this.copyrightText = page.locator('footer p');
   }
 
-  async isSectionVisible(): Promise<boolean> {
-    return this.isVisible(this.contactSection);
-  }
-
   async getSectionHeading(): Promise<string> {
     return this.getText(this.sectionHeading);
   }
@@ -80,28 +76,12 @@ export class ContactPage extends BasePage {
     await this.safeClick(this.backToContactButton);
   }
 
-  async isStatusBadgeVisible(): Promise<boolean> {
-    return this.isVisible(this.statusBadge);
-  }
-
   async expectStatusBadgeVisible(): Promise<void> {
     await expect(this.statusBadge, 'Availability status badge should be visible').toBeVisible();
   }
 
-  async isEmailCardVisible(): Promise<boolean> {
-    return this.isVisible(this.emailCard);
-  }
-
   async expectEmailCardVisible(): Promise<void> {
     await expect(this.emailCard, 'Email contact card should be visible').toBeVisible();
-  }
-
-  async isLinkedInCardVisible(): Promise<boolean> {
-    return this.isVisible(this.linkedInCard);
-  }
-
-  async isGitHubCardVisible(): Promise<boolean> {
-    return this.isVisible(this.githubCard);
   }
 
   async getCopyrightText(): Promise<string> {

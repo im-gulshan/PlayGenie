@@ -35,10 +35,6 @@ export class SkillsPage extends BasePage {
     this.skillTags = this.skillTagsContainer.locator('span');
   }
 
-  async isSectionVisible(): Promise<boolean> {
-    return this.isVisible(this.skillsSection);
-  }
-
   async getSectionHeading(): Promise<string> {
     return this.getText(this.sectionHeading);
   }

@@ -30,10 +30,6 @@ export class ExperiencePage extends BasePage {
     this.companyCards = page.locator('#experience [class*="cursor-pointer"]');
   }
 
-  async isSectionVisible(): Promise<boolean> {
-    return this.isVisible(this.experienceSection);
-  }
-
   async expectSectionVisible(): Promise<void> {
     await expect(this.experienceSection, 'Experience section should be visible').toBeVisible();
   }
@@ -75,22 +71,6 @@ export class ExperiencePage extends BasePage {
   async toggleCard(index: number): Promise<void> {
     this.logger.info(`Toggling experience card at index: ${index}`);
     await this.safeClick(this.companyCards.nth(index));
-  }
-
-  /**
-   * Check if the nth card is expanded by looking for a list of bullet points.
-   * The experience section renders card groups as sibling divs inside the wrapper.
-   * When expanded, the adjacent sibling contains a <ul> list.
-   */
-  async isCardExpanded(index: number): Promise<boolean> {
-    try {
-      // Each experience entry is a pair: the clickable header div + a sibling <ul>
-      // The list is a sibling of the card in the parent wrapper
-      const list = this.experienceSection.locator('ul').nth(index);
-      return await list.isVisible();
-    } catch {
-      return false;
-    }
   }
 
   async expectCardExpanded(index: number): Promise<void> {

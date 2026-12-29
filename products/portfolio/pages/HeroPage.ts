@@ -56,10 +56,6 @@ export class HeroPage extends BasePage {
     this.scrollDownIndicator = page.getByText('Scroll Down');
   }
 
-  async isHeroVisible(): Promise<boolean> {
-    return this.isVisible(this.heroSection);
-  }
-
   async expectHeroVisible(): Promise<void> {
     await expect(this.heroSection, 'Hero section should be visible').toBeVisible();
   }
@@ -92,16 +88,8 @@ export class HeroPage extends BasePage {
     return this.linkedInLink.getAttribute('href');
   }
 
-  async isProfileImageVisible(): Promise<boolean> {
-    return this.isVisible(this.profileImage);
-  }
-
   async expectProfileImageVisible(): Promise<void> {
     await expect(this.profileImage, 'Profile image should be visible').toBeVisible();
-  }
-
-  async isScrollDownVisible(): Promise<boolean> {
-    return this.isVisible(this.scrollDownIndicator);
   }
 
   async waitForHeroVisible(): Promise<void> {

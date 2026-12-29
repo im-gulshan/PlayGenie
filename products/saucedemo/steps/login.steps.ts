@@ -18,22 +18,16 @@ When('I log in as {string}', async function (username: string) {
     );
   }
 
-  this.logger.info(`Attempting login with username: ${username}`);
+  this.logger.info(`Logging in as user: ${username}`);
   await this.pages.loginPage.login(username, password);
-  this.logger.info('Login submitted.');
 });
 
 Then('the SauceDemo dashboard should be visible', async function () {
-  this.logger.info('Validating that the Swag Labs dashboard heading is visible...');
-  await this.pages.productsPage.waitForDashboard();
   await this.pages.productsPage.expectDashboardVisible();
-  this.logger.info('Dashboard is successfully visible.');
 });
 
 Then('I should see a locked out error message', async function () {
-  this.logger.info('Validating locked out error message...');
   await this.pages.loginPage.waitForErrorMessage();
   const errorMessage = await this.pages.loginPage.getErrorMessage();
   expect(errorMessage).toBe(sauceDemoData.messages.lockedOutError);
-  this.logger.info('Locked out error message validated successfully.');
 });
