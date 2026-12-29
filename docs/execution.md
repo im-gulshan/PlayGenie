@@ -4,7 +4,7 @@ This framework relies on environment variables and Cucumber CLI arguments to dyn
 
 ## 0. Local Credentials (.env)
 Before running tests locally, ensure you have created a `.env` file at the root of the repository. You can copy the structure from `.env.example`.
-This file is used to securely inject sensitive data without exposing them in the Git repository. For example, it can hold single-user credentials (like `SAUCE_USERNAME` for auth generation) or shared secrets (like `SAUCE_PASSWORD`) used dynamically across data-driven tests. Do not commit your `.env` file!
+This file is used to securely inject sensitive data without exposing them in the Git repository. `SAUCE_PASSWORD` is required (see `.env.example`), and `SAUCE_USERNAME` is optional (defaults to `standard_user` in `products/saucedemo/auth/setup.ts`). Do not commit your `.env` file!
 
 
 ## Base Execution (Product Selection)
@@ -17,7 +17,7 @@ npm run test:saucedemo
 npm run test:portfolio
 ```
 
-*(These map to `npx cucumber-js -p saucedemo` internally).*
+*(These map to `cucumber-js -p <profile>` internally in `package.json`.)*
 
 ---
 
@@ -33,15 +33,17 @@ This creates a `{Product}_{Env}_{Persona}.json` file in `.state/` that is automa
 ## 2. Environment Selection
 Change the target environment by setting `TEST_ENV`. This dynamically loads the correct config file from `config/env/`.
 
+> **Note:** `config/env/` currently only includes `qa.ts`. Add a matching file (e.g., `config/env/uat.ts`) before running with another `TEST_ENV` value.
+
 **Linux / Mac:**
 ```bash
-TEST_ENV=uat npm run test:saucedemo
+TEST_ENV=qa npm run test:saucedemo
 TEST_ENV=qa npm run test:portfolio
 ```
 
 **Windows (PowerShell):**
 ```powershell
-$env:TEST_ENV="uat"; npm run test:saucedemo
+$env:TEST_ENV="qa"; npm run test:saucedemo
 ```
 
 ---
@@ -50,7 +52,13 @@ $env:TEST_ENV="uat"; npm run test:saucedemo
 Switch browsers without altering source code using `BROWSER` (`chromium` | `firefox` | `webkit`).
 
 ```bash
+# Linux / Mac
 BROWSER=firefox npm run test:saucedemo
+```
+
+```powershell
+# Windows (PowerShell)
+$env:BROWSER="firefox"; npm run test:saucedemo
 ```
 
 ---
@@ -59,8 +67,15 @@ BROWSER=firefox npm run test:saucedemo
 The framework runs **headed by default** for local visual debugging. For CI safety (like in Jenkins), it must be run in headless mode:
 
 ```bash
+# Linux / Mac
 HEADLESS=true npm run test:saucedemo
 HEADLESS=true npm run test:portfolio
+```
+
+```powershell
+# Windows (PowerShell)
+$env:HEADLESS="true"; npm run test:saucedemo
+$env:HEADLESS="true"; npm run test:portfolio
 ```
 *(Note: The `Jenkinsfile` already explicitly sets `HEADLESS=true` for you, so it runs safely in CI without changes.)*
 
@@ -73,11 +88,14 @@ Use Cucumber's `--tags` argument to filter which scenarios run. To avoid npm arg
 # Run only smoke tests
 npx cucumber-js -p saucedemo --tags "@smoke"
 
-# Run scenarios that are EITHER admin or sales
-npx cucumber-js -p saucedemo --tags "@admin or @sales"
+# Run scenarios matching EITHER tag
+npx cucumber-js -p portfolio --tags "@hero or @skills"
 
-# Exclude regression tests
-npx cucumber-js -p saucedemo --tags "not @regression"
+# Exclude a specific tag
+npx cucumber-js -p saucedemo --tags "not @purchaseMultipleProduct"
+
+# Run a single scenario by name
+npx cucumber-js -p portfolio --name "Skills section has all expected category tabs"
 ```
 
 ---
@@ -86,8 +104,8 @@ npx cucumber-js -p saucedemo --tags "not @regression"
 Because each scenario receives a fresh Playwright Context, you can safely execute tests in parallel to drastically reduce execution time.
 
 ```bash
-# Run with 4 parallel workers
-npm run test:saucedemo -- --parallel 4
+# Run with 4 parallel workers (use npx directly to avoid Windows/npm flag parsing issues)
+npx cucumber-js -p saucedemo --parallel 4
 ```
 
 ---
@@ -96,8 +114,13 @@ npm run test:saucedemo -- --parallel 4
 By default, Playwright Traces are saved *only on failure*. You can override this behavior or enable video recording.
 
 ```bash
-# Force traces on for ALL scenarios, and record video
+# Linux / Mac: force traces on for ALL scenarios, and record video
 TRACE=on RECORD_VIDEO=true npm run test:saucedemo
+```
+
+```powershell
+# Windows (PowerShell)
+$env:TRACE="on"; $env:RECORD_VIDEO="true"; npm run test:saucedemo
 ```
 
 ---
@@ -108,7 +131,7 @@ Following test execution, Cucumber outputs a JSON file to `reports/`. To generat
 ```bash
 npm run report
 ```
-*(This auto-discovers all `*-report.json` files and generates a report in `reports/html-report/`)*
+*(This strips ANSI color codes and `node_modules/` stack frames from `*-report.json`, then generates the HTML report in `reports/html-report/`. Failure screenshots, traces, and videos are saved under `reports/artifacts/`.)*
 
 ---
 

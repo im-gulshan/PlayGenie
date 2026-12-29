@@ -12,14 +12,16 @@ Every feature file or scenario must be tagged with the product it belongs to. Th
 - `@saucedemo`
 - `@portfolio`
 
-> **Note**: `cucumber.js` profiles use these tags automatically via path filtering, but it's best practice to include them on the Feature.
+> **Note**: `cucumber.js` isolates products via `paths:` (not tag filtering), so product tags are for readability and explicit `--tags` runs.
 
 ## 2. Suite Tags (Mandatory)
 Determines *when* and *where* a test runs in the CI/CD pipeline.
 
-- `@smoke` — Critical path only (Login, Checkout). Must be fast and 100% reliable. Run on every PR.
+- `@smoke` — Critical path only (e.g., Login, Hero, Navigation). Must be fast and 100% reliable. Run on every PR.
 - `@regression` — Exhaustive suite. Run nightly or before major releases.
 - `@e2e` — Multi-system integration tests. May be slow or require specific external dependencies.
+
+> **Current usage**: Only `@smoke` is applied right now (`hero.feature`, `navigation.feature`, `login.feature`). `@regression` and `@e2e` are not yet tagged on any feature.
 
 ## 3. Priority Tags (Optional but Recommended)
 Useful for triaging failures.
@@ -29,19 +31,30 @@ Useful for triaging failures.
 - `@p2` — Edge cases or minor UI bugs.
 
 ## 4. Feature Area Tags (Optional)
-Useful for local development or targeted regression testing (e.g., "only run checkout tests").
+Useful for local development or targeted regression testing (e.g., "only run skills tests").
 
-- `@login`
-- `@checkout`
-- `@inventory`
-- `@search`
+**Portfolio:**
+- `@contact`
+- `@education`
+- `@experience`
+- `@hero`
+- `@innovations`
+- `@navigation`
+- `@projects`
+- `@skills`
 - `@theme` — Portfolio dark/light mode toggle scenarios
+
+**SauceDemo:**
+- `@login`
+- `@purchase`
+- `@purchaseSingleProduct`
+- `@purchaseMultipleProduct`
 
 ## 5. Execution Modifiers (Special)
 These change how the framework handles the test.
 
 - `@flaky` — Specifically opts the test into a higher retry count (if configured in `cucumber.js`). Use this when investigating an unstable test.
-- `@skip` or `@wip` — (Work in progress) Excludes the test from CI runs.
+- `@skip` or `@wip` — (Work in progress) Meant to exclude tests from CI runs when filtered with `--tags "not @skip and not @wip"` *(note: `Jenkinsfile` does not apply this filter automatically unless passed via the `TAGS` parameter).*
 
 ---
 
