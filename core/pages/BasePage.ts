@@ -46,10 +46,14 @@ export abstract class BasePage {
 
   /** Navigate to a URL and wait for DOM content to be loaded. */
   async navigateTo(url: string): Promise<void> {
-    this.logger.debug(`navigateTo → ${url}`);
-    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForLoadState('domcontentloaded');
-    this.logger.debug(`navigateTo complete → ${url}`);
+    const start = Date.now();
+    try {
+      await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+      this.logger.debug(`navigateTo (${Date.now() - start}ms) → ${url}`);
+    } catch (err) {
+      this.logger.debug(`navigateTo failed (${Date.now() - start}ms) → ${url}`);
+      throw err;
+    }
   }
 
   /** Wait until the DOM content is fully loaded. */
@@ -80,10 +84,15 @@ export abstract class BasePage {
    */
   async safeClick(locator: Locator, options?: { timeout?: number }): Promise<void> {
     const desc = locator.toString();
-    this.logger.debug(`safeClick → ${desc}`);
-    await locator.scrollIntoViewIfNeeded();
-    await locator.click(options);
-    this.logger.debug(`safeClick complete → ${desc}`);
+    const start = Date.now();
+    try {
+      await locator.scrollIntoViewIfNeeded();
+      await locator.click(options);
+      this.logger.debug(`safeClick (${Date.now() - start}ms) → ${desc}`);
+    } catch (err) {
+      this.logger.debug(`safeClick failed (${Date.now() - start}ms) → ${desc}`);
+      throw err;
+    }
   }
 
   /**
@@ -95,10 +104,15 @@ export abstract class BasePage {
     waitState: 'domcontentloaded' | 'networkidle' | 'load' = 'domcontentloaded',
   ): Promise<void> {
     const desc = locator.toString();
-    this.logger.debug(`clickAndWait → ${desc}`);
-    await locator.click();
-    await this.page.waitForLoadState(waitState);
-    this.logger.debug(`clickAndWait complete → ${desc}`);
+    const start = Date.now();
+    try {
+      await locator.click();
+      await this.page.waitForLoadState(waitState);
+      this.logger.debug(`clickAndWait (${Date.now() - start}ms) → ${desc}`);
+    } catch (err) {
+      this.logger.debug(`clickAndWait failed (${Date.now() - start}ms) → ${desc}`);
+      throw err;
+    }
   }
 
   // ─── Input Helpers ──────────────────────────────────────────────────────────
@@ -109,11 +123,16 @@ export abstract class BasePage {
    */
   async fillAndVerify(locator: Locator, value: string): Promise<void> {
     const desc = locator.toString();
-    this.logger.debug(`fillAndVerify → ${desc} = "${value}"`);
-    await locator.clear();
-    await locator.fill(value);
-    await expect(locator).toHaveValue(value);
-    this.logger.debug(`fillAndVerify verified → ${desc}`);
+    const start = Date.now();
+    try {
+      await locator.clear();
+      await locator.fill(value);
+      await expect(locator).toHaveValue(value);
+      this.logger.debug(`fillAndVerify (${Date.now() - start}ms) → ${desc}`);
+    } catch (err) {
+      this.logger.debug(`fillAndVerify failed (${Date.now() - start}ms) → ${desc}`);
+      throw err;
+    }
   }
 
   /** Select a dropdown option by its visible text. */

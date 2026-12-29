@@ -1,23 +1,9 @@
 import { generate } from 'multiple-cucumber-html-reporter';
 import * as fs from 'fs';
 import * as path from 'path';
+import { sanitizeErrorMessage } from '../utils/error-sanitizer';
 
-// eslint-disable-next-line no-control-regex
-const ANSI_REGEX = /\x1b\[[0-9;]*m/g;
 const reportsDir = path.resolve(__dirname, '../../reports');
-
-/**
- * Strip ANSI escape codes and noisy node_modules stack frames so HTML report
- * errors show only the readable message and project source location.
- */
-function sanitizeErrorMessage(message: string): string {
-  return message
-    .replace(ANSI_REGEX, '')
-    .split('\n')
-    .filter((line) => !/^\s+at\s+.*node_modules[\\/]/.test(line))
-    .join('\n')
-    .trim();
-}
 
 for (const file of fs.readdirSync(reportsDir).filter((f) => f.endsWith('-report.json'))) {
   const filePath = path.join(reportsDir, file);

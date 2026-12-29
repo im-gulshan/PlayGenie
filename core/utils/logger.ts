@@ -10,13 +10,13 @@ import * as path from 'path';
  * - Safe for parallel Cucumber workers — no duplicate file handles
  *
  * Features:
- * - Levels: error, warn, info, http, debug
+ * - Levels: error, warn, info, http, debug (default: info; opt into debug via LOG_LEVEL=debug)
  * - Timestamps in YYYY-MM-DD HH:mm:ss format
- * - Colorized console output for local development
- * - Plain text console output in CI/Jenkins (no ANSI escape codes)
- * - File output: logs/error.log (errors only) + logs/combined.log (all)
- * - Context label (e.g., scenario name) for traceability
- * - Environment-aware: debug in dev, info in CI
+ * - Aligned worker PID + context label: [pid:<pid>] [<id8>]
+ * - Colorized level tags for local development (plain text in CI/Jenkins)
+ * - Optional structured JSON output via LOG_FORMAT=json
+ * - Optional file-only child loggers via { console: false }
+ * - File output: logs/error.log (errors only) + logs/combined.log (all enabled levels)
  */
 
 const customLevels = {
@@ -39,11 +39,11 @@ const customLevels = {
 winston.addColors(customLevels.colors);
 
 const logsDir = path.resolve(process.cwd(), 'logs');
+const workerTag = `pid:${process.pid}`;
 
-/** Determine log level based on environment */
-function getLogLevel(): string {
-  if (process.env.LOG_LEVEL) return process.env.LOG_LEVEL;
-  return process.env.NODE_ENV === 'production' ? 'info' : 'debug';
+/** Determine log level from LOG_LEVEL (defaults to 'info' for clean signal-first logs). */
+export function getLogLevel(): string {
+  return process.env.LOG_LEVEL || 'info';
 }
 
 /**
@@ -60,16 +60,61 @@ function isCI(): boolean {
   );
 }
 
-/**
- * Create the format function for context-aware logging.
- * Uses the `context` metadata field injected by child loggers.
- */
-function createContextFormat() {
+/** Returns true when structured JSON log output is requested. */
+function isJsonFormat(): boolean {
+  return process.env.LOG_FORMAT?.toLowerCase() === 'json';
+}
+
+/** Filter that suppresses console output for file-only child loggers. */
+const skipWhenNoConsole = winston.format((info) => (info.noConsole ? false : info));
+
+/** Plain aligned text formatter used for log files and CI console output. */
+function createPlainFormat() {
   return winston.format.printf(({ timestamp, level, message, stack, context }) => {
     const ctx = (context as string) || 'Global';
-    const base = `${timestamp} [${level.toUpperCase()}] [${ctx}] ${message}`;
+    const paddedLevel = `[${level.toUpperCase()}]`.padEnd(7);
+    const base = `${timestamp} ${paddedLevel} [${workerTag}] [${ctx}] ${message}`;
     return stack ? `${base}\n${stack}` : base;
   });
+}
+
+/** JSON formatter for log aggregation tools (ELK, Datadog, Loki, etc.). */
+function createJsonFormat() {
+  return winston.format.combine(
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    winston.format.errors({ stack: true }),
+    winston.format((info) => {
+      info.pid = process.pid;
+      delete info.noConsole;
+      return info;
+    })(),
+    winston.format.json(),
+  );
+}
+
+function createFileFormat() {
+  if (isJsonFormat()) return createJsonFormat();
+  return winston.format.combine(
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    winston.format.errors({ stack: true }),
+    createPlainFormat(),
+  );
+}
+
+function createConsoleFormat() {
+  if (isJsonFormat()) return winston.format.combine(skipWhenNoConsole(), createJsonFormat());
+  if (isCI()) return winston.format.combine(skipWhenNoConsole(), createFileFormat());
+  return winston.format.combine(
+    skipWhenNoConsole(),
+    winston.format.colorize({ level: true }),
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    winston.format.errors({ stack: true }),
+    winston.format.printf(({ timestamp, level, message, stack, context }) => {
+      const ctx = (context as string) || 'Global';
+      const base = `${timestamp} ${level} [${workerTag}] [${ctx}] ${message}`;
+      return stack ? `${base}\n${stack}` : base;
+    }),
+  );
 }
 
 /**
@@ -80,43 +125,15 @@ function createContextFormat() {
 const rootLogger = winston.createLogger({
   level: getLogLevel(),
   levels: customLevels.levels,
-  format: winston.format.combine(
-    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    winston.format.errors({ stack: true }),
-    createContextFormat(),
-  ),
+  format: createFileFormat(),
   transports: [
-    // Console — plain text in CI/Jenkins, colorized in local terminal
-    new winston.transports.Console({
-      format: isCI()
-        ? // Plain format: no ANSI escape codes — renders cleanly in Jenkins console
-          winston.format.combine(
-            winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-            winston.format.printf(({ timestamp, level, message, stack, context }) => {
-              const ctx = (context as string) || 'Global';
-              const paddedLevel = `[${level.toUpperCase()}]`.padEnd(7);
-              const base = `${timestamp} ${paddedLevel} [${ctx}] ${message}`;
-              return stack ? `${base}\n${stack}` : base;
-            }),
-          )
-        : // Colorized format for local terminal (PowerShell, VS Code, etc.)
-          winston.format.combine(
-            winston.format.colorize({ all: true }),
-            winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-            winston.format.printf(({ timestamp, level, message, context }) => {
-              const ctx = (context as string) || 'Global';
-              return `${timestamp} ${level} [${ctx}] ${message}`;
-            }),
-          ),
-    }),
-    // File — errors only
+    new winston.transports.Console({ format: createConsoleFormat() }),
     new winston.transports.File({
       filename: path.join(logsDir, 'error.log'),
       level: 'error',
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),
-    // File — all levels
     new winston.transports.File({
       filename: path.join(logsDir, 'combined.log'),
       maxsize: 5242880, // 5MB
@@ -125,23 +142,28 @@ const rootLogger = winston.createLogger({
   ],
 });
 
+export interface LoggerOptions {
+  /** Set to false to write only to log files (e.g. when a Cucumber formatter owns stdout). */
+  console?: boolean;
+}
+
 /**
  * Logger class — lightweight wrapper around the singleton root logger.
  *
- * Each instance tags log entries with a context string (e.g., scenario name)
+ * Each instance tags log entries with a context string (e.g., scenario ID)
  * but shares the root logger's transports and file handles.
- *
- * @example
- * ```typescript
- * const logger = new Logger('Login Test');
- * logger.info('Navigating to login page');
- * ```
  */
 export class Logger {
   private childLogger: winston.Logger;
 
-  constructor(private context: string = 'Global') {
-    this.childLogger = rootLogger.child({ context: this.context });
+  constructor(
+    private context: string = 'Global',
+    options: LoggerOptions = {},
+  ) {
+    this.childLogger = rootLogger.child({
+      context: this.context,
+      ...(options.console === false ? { noConsole: true } : {}),
+    });
   }
 
   info(msg: string): void {

@@ -25,6 +25,7 @@ and also exports the factory function and all config interfaces.
 | `browser` | `'chromium'` | `BROWSER` |
 | `headless` | `false` (headed locally) | `HEADLESS=true` |
 | `defaultTimeout` | `30000` ms | — |
+| `actionTimeout` | `10000` ms | — |
 | `navigationTimeout` | `15000` ms | — |
 | `apiTimeout` | `10000` ms | — |
 | `recordVideo` | `false` | `RECORD_VIDEO=true` |
@@ -124,7 +125,8 @@ directories manually.
 | `SAUCE_PASSWORD` | `saucedemo/auth/setup.ts` | SauceDemo login password (from `.env`) |
 | `RECORD_VIDEO` | `global.config.ts` | `true` to record video per scenario |
 | `TRACE` | `global.config.ts` | `on` / `off` / `retain-on-failure` |
-| `LOG_LEVEL` | `core/utils/logger.ts` | Winston log level: `error`/`warn`/`info`/`http`/`debug` |
+| `LOG_LEVEL` | `core/utils/logger.ts` | Winston log level: `error`/`warn`/`info`/`http`/`debug` (default: `info`) |
+| `LOG_FORMAT` | `core/utils/logger.ts` | Set to `json` for structured JSON logs (default: aligned text) |
 
 > ⚠️ Never commit `.env`. It is in `.gitignore`. Use `.env.example` to show
 > the required variable names without values.

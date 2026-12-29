@@ -20,6 +20,21 @@ export default tseslint.config(
     },
   },
 
+  // CommonJS loader shims (e.g. Cucumber v10 formatter entrypoints)
+  {
+    files: ['core/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        require: 'readonly',
+        module: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+
   // Global ignores (replaces .eslintignore and ignorePatterns)
   {
     ignores: [

@@ -87,7 +87,6 @@ Given('some precondition', async function () {
 });
 
 When('I do something', async function () {
-  this.logger.info('Doing something');
   await this.pages.myNewPage.doSomething();
 });
 
@@ -100,7 +99,8 @@ Then('I should see something', async function () {
 **Rules:**
 - Import `{ Given, When, Then }` from `../support/steps` — NEVER from `@cucumber/cucumber`
 - Access pages via `this.pages.<pageName>.<method>()`
-- Access logger via `this.logger.info(...)` / `.debug(...)` / `.error(...)`
+- Access logger via `this.logger.info(...)` / `.debug(...)` / `.error(...)` only for meaningful runtime values or domain actions — do **not** restate Gherkin step text (lifecycle hooks already log `START`, `PASS`/`FAIL`, failed step, URL, trace path, and sanitized error)
+- Never log passwords, tokens, or secrets (including at `debug` level)
 - Access shared scenario state via `this.sharedData.<key>`
 - No `console.log` — always use `this.logger`
 
@@ -112,13 +112,19 @@ Then('I should see something', async function () {
 
 **Command:**
 ```bash
+# macOS / Linux / Git Bash
 npm run generate:product -- --name <productname>
+
+# Windows PowerShell (avoids PowerShell stripping `--`)
+npx tsx scripts/generate-product.ts --name <productname>
 ```
+
+> **Note:** The generator lowercases the product name (e.g., `productC` → `productc`).
 
 This command automatically:
 - Creates the full directory structure: `auth/`, `config/`, `data/`, `features/`, `pages/`, `steps/`, `support/`
 - Scaffolds template files for every layer with correct imports
-- Adds a new profile to `cucumber.js`
+- Adds a new profile to `cucumber.js` (including `./core/reporting/summary-formatter.js`)
 - Adds `test:<name>` and `auth:<name>` scripts to `package.json`
 
 After scaffolding, update:
@@ -260,6 +266,8 @@ full reference.
 **Special:**
 - `@flaky` — opts into higher retry count
 - `@skip` / `@wip` — excludes from CI runs
+
+> **Current usage:** Only `@smoke` is applied as a suite tag right now (`hero.feature`, `navigation.feature`, `login.feature`). `@regression` and `@e2e` are planned conventions not yet applied to any feature file.
 
 **Good example:**
 ```gherkin

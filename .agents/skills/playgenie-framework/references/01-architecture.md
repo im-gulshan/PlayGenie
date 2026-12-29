@@ -38,7 +38,8 @@ overrides. Nothing in `config/` knows about any specific product.
 
 **Layer 2 — `core/`**
 Reusable framework primitives: `BasePage`, `CustomWorld`, lifecycle hooks,
-`Logger`, `StorageManager`, `ApiHelper`, and the report generator.
+`Logger`, `sanitizeErrorMessage`, `StorageManager`, `ApiHelper`, the feature
+summary formatter, and the HTML report generator.
 `core/` files are strictly product-agnostic — they must never import from
 `products/` or reference product-specific URLs.
 
@@ -83,6 +84,10 @@ products/<name>/support/** ← Loaded last (product hooks + types)
 - Scenarios are safe to run in parallel because they share zero mutable state.
 - The `Logger` uses a singleton root + child logger pattern — one set of file
   handles shared across all parallel workers, no duplicate writes.
+- Every scenario log line carries `[pid:<pid>] [<id8>]`, matching
+  `reports/artifacts/trace-<id>.zip`.
+- `core/reporting/summary-formatter.js` runs once in Cucumber's main coordinator
+  process on `testRunFinished` to log a merged feature-wise summary table.
 
 **Parallelism per product:**
 - `portfolio`: 2 parallel workers

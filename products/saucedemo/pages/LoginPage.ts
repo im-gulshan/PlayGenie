@@ -32,10 +32,6 @@ export class LoginPage extends BasePage {
     return this.getText(this.errorMessage);
   }
 
-  async isErrorMessageVisible(): Promise<boolean> {
-    return this.isVisible(this.errorMessage);
-  }
-
   async waitForErrorMessage(): Promise<void> {
     await this.waitForVisible(this.errorMessage, 5000);
   }

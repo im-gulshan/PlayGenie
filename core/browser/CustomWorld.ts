@@ -8,7 +8,7 @@ import { Logger } from '@core/utils/logger';
  * This class is 100% product-agnostic. Products attach their own
  * PageManager via product-level Before hooks (e.g., products/saucedemo/support/hooks.ts).
  *
- * The `pages` property is typed as `Record<string, unknown>` at the core level.
+ * The `pages` property is typed as `unknown` at the core level.
  * Products override this with a strongly-typed PageManager via module augmentation
  * in their `support/types.ts` file.
  */
@@ -21,7 +21,10 @@ declare module '@cucumber/cucumber' {
     request: APIRequestContext;
     pages: unknown;
     sharedData: Record<string, unknown>;
-    init(scenarioName: string): Promise<void>;
+    scenarioId: string;
+    scenarioStartMs: number;
+    failedStepText?: string;
+    init(scenarioName: string, scenarioId?: string): Promise<void>;
   }
 }
 
@@ -33,6 +36,9 @@ export class CustomWorld extends World {
   request!: APIRequestContext;
   pages!: unknown;
   sharedData: Record<string, unknown> = {};
+  scenarioId = '';
+  scenarioStartMs = 0;
+  failedStepText?: string;
 
   constructor(options: IWorldOptions) {
     super(options);
@@ -40,9 +46,13 @@ export class CustomWorld extends World {
     this.sharedData = {};
   }
 
-  async init(scenarioName: string): Promise<void> {
-    this.logger = new Logger(scenarioName);
-    this.logger.debug('Initializing Playwright context variables...');
+  async init(scenarioName: string, scenarioId?: string): Promise<void> {
+    this.scenarioId = scenarioId ?? '';
+    this.scenarioStartMs = Date.now();
+    this.failedStepText = undefined;
+    const shortId = this.scenarioId ? this.scenarioId.slice(0, 8) : '';
+    const contextLabel = shortId || scenarioName;
+    this.logger = new Logger(contextLabel);
   }
 }
 

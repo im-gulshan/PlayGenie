@@ -194,8 +194,8 @@ if (fs.existsSync(cucumberJsPath)) {
       "products/${productName}/support/**/*.ts"
     ],
     format: [
-      "progress",
-      "json:reports/${productName}-report.json"
+      "json:reports/${productName}-report.json",
+      "./core/reporting/summary-formatter.js"
     ]
   }`;
 

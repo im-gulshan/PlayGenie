@@ -74,10 +74,11 @@ runs before the product `Before` hook (which sets up `this.pages`). This order
 is a hard dependency — never change it.
 
 **What the core hooks do (summary):**
-- `BeforeAll` — Launches the configured browser once for the entire test run
-- `Before` — Creates an isolated `BrowserContext` + `Page` + `APIRequestContext` per scenario; injects storageState if available; starts tracing
-- `After` — On failure: captures full-page screenshot and saves trace. Always: closes page, context, and request
-- `AfterAll` — Closes the global browser with a 5-second timeout guard to prevent hangs in parallel mode
+- `BeforeAll` — Logs a `RUN START` banner and launches the configured browser once per worker
+- `Before` — Initializes correlation ID (`id8 | scenario name`), logs `START Scenario`, creates an isolated `BrowserContext` + `Page` + `APIRequestContext`, injects storageState if available, starts tracing
+- `AfterStep` — Logs failed steps at `error` (capturing `failedStepText` for the scenario summary) and passing steps at `debug` with duration
+- `After` — On failure: saves trace + screenshot, attaches URL/trace, logs sanitized error summary (`FAIL`, duration, failed step, URL, trace path). On pass: logs status + duration. Always: closes page, context, and request
+- `AfterAll` — Closes the global browser with a 5-second timeout guard and logs `RUN END`
 
 > ⚠️ **Agent rule:** Read [`core/browser/hooks.ts`](../core/browser/hooks.ts)
 > to understand the full Before/After lifecycle before adding any new hook logic.
@@ -98,16 +99,37 @@ running in Jenkins or other CI systems).
 
 **Stable facts about the logger:**
 - Log files are always written to `logs/error.log` (errors only) and
-  `logs/combined.log` (all levels), relative to the project root
-- Log level is controlled by the `LOG_LEVEL` environment variable
+  `logs/combined.log` (all enabled levels), append-only with 5 MB × 5 rotation
+  (parallel-safe — never truncate inside worker `BeforeAll`)
+- Default log level is **`info`**; opt into verbose locator/step timings with
+  `LOG_LEVEL=debug`; optional structured output with `LOG_FORMAT=json`
+- Every line includes `[pid:<pid>] [<id8>]`, where `<id8>` matches
+  `reports/artifacts/trace-<id>.zip` (full scenario name prints on `START`,
+  `PASSED`, and `FAIL`)
 - CI detection uses: `!process.stdout.isTTY`, `CI`, `JENKINS_URL`, `BUILD_ID`
+- Error sanitization is shared in `core/utils/error-sanitizer.ts` (used by both
+  `core/browser/hooks.ts` and `core/reporting/generate-report.ts`)
 - Usage: `new Logger('MyContext')` — the string becomes the `[Context]` label
   in every log line
+- Ownership rule: hooks own lifecycle/failure summaries, `BasePage` logs actions
+  at `debug` (1 line with duration ms), page objects/steps log only domain
+  actions or dynamic runtime values (never restate Gherkin step text)
 
 > ⚠️ **Agent rule:** Read [`core/utils/logger.ts`](../core/utils/logger.ts)
 > for current log levels, transport config, and the `isCI()` detection logic.
 > Never use `console.log` anywhere in this framework — always use the `Logger`
 > class or `this.logger`.
+
+---
+
+## `core/utils/error-sanitizer.ts`
+
+**What it is:** Shared helper exporting `sanitizeErrorMessage(message: string)`.
+
+**Why it exists:** Strips ANSI escape codes and noisy `node_modules/` stack
+frames so both logs (`core/browser/hooks.ts`) and HTML reports
+(`core/reporting/generate-report.ts`) show readable errors and project source
+locations only.
 
 ---
 
@@ -141,11 +163,26 @@ making REST API calls within test scenarios.
 
 ---
 
+## `core/reporting/summary-formatter.ts` (+ `summary-formatter.js` loader)
+
+**What it is:** A custom Cucumber `Formatter` registered via
+`./core/reporting/summary-formatter.js` in every profile's `format:` array in
+`cucumber.js`. The 2-line `.js` shim registers `tsx/cjs` because Cucumber v10
+loads formatters via native `import()`.
+
+**Why it exists:** Logs a single, aligned, parallel-safe feature-wise execution
+summary table (`Passed`, `Failed`, `Skipped`, `Total`, `Duration`) to console
+and `logs/combined.log` on `testRunFinished` inside Cucumber's main coordinator
+process (skipping intermediate retry attempts).
+
+---
+
 ## `core/reporting/generate-report.ts`
 
 **What it is:** A standalone Node script (run via `tsx`) that auto-discovers all
-`reports/*-report.json` files produced by Cucumber and generates a rich HTML
-report at `reports/html-report/` using `multiple-cucumber-html-reporter`.
+`reports/*-report.json` files produced by Cucumber, sanitizes error messages
+via `core/utils/error-sanitizer.ts`, and generates a rich HTML report at
+`reports/html-report/` using `multiple-cucumber-html-reporter`.
 
 **Run via:** `npm run report`
 
@@ -166,7 +203,7 @@ ship its own types.
 
 **What it is:** A barrel export file that re-exports the public API of `core/`:
 - `export * from './pages'` → exports `BasePage`
-- `export * from './utils'` → exports `Logger`
+- `export * from './utils'` → exports `Logger` and `sanitizeErrorMessage`
 
 Products can import from `@core` using this barrel instead of deep paths when
 importing multiple core utilities.
