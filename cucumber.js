@@ -17,7 +17,7 @@ module.exports = {
     ],
 
     // 3. How should the output look?
-    format: ['progress', 'json:reports/portfolio-report.json'],
+    format: ['json:reports/portfolio-report.json', './core/reporting/summary-formatter.js'],
   },
 
   saucedemo: {
@@ -40,6 +40,6 @@ module.exports = {
     ],
 
     // 3. How should the output look?
-    format: ['progress', 'json:reports/saucedemo-report.json'],
+    format: ['json:reports/saucedemo-report.json', './core/reporting/summary-formatter.js'],
   },
 };
