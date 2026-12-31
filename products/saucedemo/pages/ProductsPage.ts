@@ -2,50 +2,64 @@ import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
+export interface SelectedProduct {
+  name: string;
+  price: string;
+}
+
 export class ProductsPage extends BasePage {
-  readonly dashboardHeading: Locator;
-  readonly addToCart: Locator;
-  readonly clickOnCart: Locator;
-  readonly productName: Locator;
+  private readonly pageTitle: Locator;
+  private readonly inventoryList: Locator;
+  private readonly inventoryItems: Locator;
+  private readonly cartLink: Locator;
+
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
     // Locators strictly encapsulated within the Page Object
-    this.dashboardHeading = page.getByText('Swag Labs');
-    this.addToCart = page.getByRole('button', { name: 'Add to cart' });
-    this.clickOnCart = page.locator('[data-test="shopping-cart-link"]');
-    this.productName = page.locator('.inventory_item_name');
+    this.pageTitle = page.locator('[data-test="title"]');
+    this.inventoryList = page.locator('.inventory_list');
+    this.inventoryItems = page.locator('.inventory_item');
+    this.cartLink = page.locator('[data-test="shopping-cart-link"]');
   }
 
-  async selectFirstProduct(): Promise<string> {
-    const name = await this.getText(this.productName.first());
-    await this.safeClick(this.addToCart.first());
-    return name;
+  async navigateToInventory(baseUrl: string): Promise<void> {
+    const targetUrl = new URL('inventory.html', baseUrl).toString();
+    await this.navigateTo(targetUrl);
+  }
+
+  async selectFirstProduct(): Promise<SelectedProduct> {
+    const card = this.inventoryItems.first();
+    const name = (await this.getText(card.locator('.inventory_item_name'))).trim();
+    const price = (await this.getText(card.locator('.inventory_item_price'))).trim();
+    await this.safeClick(card.getByRole('button', { name: 'Add to cart' }));
+    return { name, price };
   }
 
   async openCart(): Promise<void> {
-    await this.safeClick(this.clickOnCart);
+    await this.safeClick(this.cartLink);
   }
 
   async expectDashboardVisible(): Promise<void> {
-    await expect(
-      this.dashboardHeading,
-      'SauceDemo dashboard heading should be visible',
-    ).toBeVisible();
+    // Do NOT assert "Swag Labs" — that text also appears on the unauthenticated login page.
+    await expect(this.page, 'URL should point to inventory page after login').toHaveURL(
+      /\/inventory\.html/,
+    );
+    await expect(this.pageTitle, 'Products page title should be visible').toHaveText('Products');
+    await expect(this.inventoryList, 'Inventory list should be visible').toBeVisible();
   }
 
-  async selectMultipleProduct(n: number): Promise<string[]> {
-    const names: string[] = [];
+  async selectMultipleProducts(n: number): Promise<SelectedProduct[]> {
+    const selected: SelectedProduct[] = [];
 
     for (let i = 0; i < n; i++) {
-      // productName indices are stable (names never re-order in the DOM).
-      // addToCart.first() always targets the first remaining "Add to cart" button
-      // since each click converts that button to "Remove", re-indexing the rest.
-      const name = await this.getText(this.productName.nth(i));
-      await this.safeClick(this.addToCart.first());
-      names.push(name);
+      const card = this.inventoryItems.nth(i);
+      const name = (await this.getText(card.locator('.inventory_item_name'))).trim();
+      const price = (await this.getText(card.locator('.inventory_item_price'))).trim();
+      await this.safeClick(card.getByRole('button', { name: 'Add to cart' }));
+      selected.push({ name, price });
     }
 
-    return names;
+    return selected;
   }
 }

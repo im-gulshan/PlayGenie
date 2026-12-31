@@ -3,7 +3,7 @@ import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
 export class CartPage extends BasePage {
-  readonly checkout: Locator;
+  private readonly checkout: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);

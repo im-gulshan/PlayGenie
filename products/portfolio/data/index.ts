@@ -1,8 +1,18 @@
-﻿/**
- * Environment-aware test data resolver.
- * Resolves to qa.data.ts for the portfolio product (single public environment).
- */
-const envName = process.env.TEST_ENV || 'qa';
+import qaData from './qa.data';
 
-// Use dynamic require so that we do not bundle all envs
-export const portfolioData = require(`./${envName}.data`).default;
+export type PortfolioData = typeof qaData;
+
+const envDataMap: Record<string, PortfolioData> = {
+  qa: qaData,
+};
+
+const envName = (process.env.TEST_ENV || 'qa').toLowerCase();
+const selectedData = envDataMap[envName];
+
+if (!selectedData) {
+  throw new Error(
+    `No portfolio test data configured for TEST_ENV="${envName}". Available: ${Object.keys(envDataMap).join(', ')}`,
+  );
+}
+
+export const portfolioData: PortfolioData = selectedData;

@@ -3,10 +3,10 @@ import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
 export class CheckoutInfoPage extends BasePage {
-  readonly firstName: Locator;
-  readonly lastName: Locator;
-  readonly zipCode: Locator;
-  readonly continueButton: Locator;
+  private readonly firstName: Locator;
+  private readonly lastName: Locator;
+  private readonly zipCode: Locator;
+  private readonly continueButton: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);

@@ -1,4 +1,3 @@
-import { expect } from '@playwright/test';
 import { When, Then } from '../support/steps';
 import { portfolioData } from '../data';
 
@@ -13,31 +12,26 @@ Then('the Experience section should be visible', async function () {
 });
 
 Then('the Experience section heading should be {string}', async function (expected: string) {
-  const heading = await this.pages.experiencePage.getSectionHeading();
-  expect(heading.trim()).toBe(expected);
+  await this.pages.experiencePage.expectSectionHeading(expected);
 });
 
 Then(
   'the Experience section should show {int} company cards',
   async function (expectedCount: number) {
-    const count = await this.pages.experiencePage.getCompanyCardCount();
-    expect(count).toBe(expectedCount);
+    await this.pages.experiencePage.expectCompanyCardCount(expectedCount);
   },
 );
 
 Then('the first company should be {string}', async function (expectedCompany: string) {
-  const company = await this.pages.experiencePage.getCompanyName(0);
-  expect(company.trim()).toContain(expectedCompany);
+  await this.pages.experiencePage.expectCompanyNameAt(0, expectedCompany);
 });
 
 Then('the second company should be {string}', async function (expectedCompany: string) {
-  const company = await this.pages.experiencePage.getCompanyName(1);
-  expect(company.trim()).toContain(expectedCompany);
+  await this.pages.experiencePage.expectCompanyNameAt(1, expectedCompany);
 });
 
 Then('the third company should be {string}', async function (expectedCompany: string) {
-  const company = await this.pages.experiencePage.getCompanyName(2);
-  expect(company.trim()).toContain(expectedCompany);
+  await this.pages.experiencePage.expectCompanyNameAt(2, expectedCompany);
 });
 
 When('I click on the second experience card', async function () {
@@ -49,11 +43,9 @@ Then('the second experience card should be expanded', async function () {
 });
 
 Then('all company names from the expected list should be present', async function () {
-  const count = await this.pages.experiencePage.getCompanyCardCount();
-  expect(count).toBe(portfolioData.experience.companies.length);
+  await this.pages.experiencePage.expectCompanyCardCount(portfolioData.experience.companies.length);
 
-  for (let i = 0; i < portfolioData.experience.companies.length; i++) {
-    const name = await this.pages.experiencePage.getCompanyName(i);
-    expect(name.trim()).toContain(portfolioData.experience.companies[i].name);
+  for (const [i, company] of portfolioData.experience.companies.entries()) {
+    await this.pages.experiencePage.expectCompanyNameAt(i, company.name);
   }
 });

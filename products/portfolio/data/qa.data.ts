@@ -1,4 +1,4 @@
-﻿const qaData = {
+const qaData = {
   // --- Hero Section ---
   hero: {
     name: 'Gulshan Kumar',
@@ -6,7 +6,7 @@
     company: 'S&P Global',
     yearsExperience: '7+',
     domains: '4',
-    innovations: '6+',
+    innovations: '7+',
     email: 'gulshan.sdet@gmail.com',
     linkedInUrl: 'https://www.linkedin.com/in/gulshan98/',
     pageTitle: 'Gulshan Kumar | SDET Portfolio',
@@ -116,6 +116,7 @@
     email: 'gulshan.sdet@gmail.com',
     linkedInUrl: 'https://www.linkedin.com/in/gulshan98/',
     githubUrl: 'https://github.com/im-gulshan',
+    githubCardUrl: 'https://github.com/im-gulshan?tab=repositories',
     telegramUrl: 'https://t.me/sdet_video_updates',
     copyright: '© 2026 Gulshan Kumar. All rights reserved.',
   },

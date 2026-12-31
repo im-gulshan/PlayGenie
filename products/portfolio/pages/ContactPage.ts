@@ -9,71 +9,39 @@ import { Logger } from '@core/utils/logger';
  * - A status badge ("Available for Opportunities")
  * - Heading and location info
  * - Social/contact cards: Email, LinkedIn, GitHub, Telegram
- * - The Telegram card performs a CSS flip animation revealing a QR code
- * - A "Back to Contact" button resets the Telegram card flip
  * - Footer links (LinkedIn, GitHub, Email) and copyright text
  */
 export class ContactPage extends BasePage {
-  readonly contactSection: Locator;
-  readonly sectionHeading: Locator;
-  readonly statusBadge: Locator;
-  readonly emailCard: Locator;
-  readonly linkedInCard: Locator;
-  readonly githubCard: Locator;
-  readonly telegramCard: Locator;
-  readonly telegramQRBack: Locator;
-  readonly backToContactButton: Locator;
-  readonly footerLinkedIn: Locator;
-  readonly footerGitHub: Locator;
-  readonly footerEmail: Locator;
-  readonly copyrightText: Locator;
+  private readonly contactSection: Locator;
+  private readonly sectionHeading: Locator;
+  private readonly statusBadge: Locator;
+  private readonly emailCard: Locator;
+  private readonly linkedInCard: Locator;
+  private readonly githubCard: Locator;
+  private readonly footerLinkedIn: Locator;
+  private readonly footerGitHub: Locator;
+  private readonly copyrightText: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
     this.contactSection = page.locator('#contact');
     this.sectionHeading = page.locator('#contact h2');
-    this.statusBadge = page.locator('#contact');
-    // Social contact cards — identified by their link hrefs or aria labels
+    this.statusBadge = page.locator('#contact').getByText('Available for Opportunities').first();
+    // Social contact cards — identified by their link hrefs
     this.emailCard = page.locator('#contact a[href^="mailto"]').first();
     this.linkedInCard = page.locator('#contact a[href*="linkedin.com"]').first();
     this.githubCard = page.locator('#contact a[href*="github.com"]').first();
-    // Telegram card is clickable but may not be an <a> tag — it's a div/button
-    this.telegramCard = page.locator('#contact').getByText('Telegram').first();
-    // After Telegram flip: QR section is on the "back" face
-    this.telegramQRBack = page.locator('#contact [class*="rotate"]');
-    this.backToContactButton = page.locator('#contact').getByText('Back to Contact');
     // Footer
     this.footerLinkedIn = page.locator('footer').getByRole('link', { name: 'LinkedIn' });
     this.footerGitHub = page.locator('footer').getByRole('link', { name: 'GitHub' });
-    this.footerEmail = page.locator('footer').getByRole('link', { name: 'Email' });
     this.copyrightText = page.locator('footer p');
   }
 
-  async getSectionHeading(): Promise<string> {
-    return this.getText(this.sectionHeading);
-  }
-
-  async getEmailHref(): Promise<string | null> {
-    return this.emailCard.getAttribute('href');
-  }
-
-  async getLinkedInHref(): Promise<string | null> {
-    return this.linkedInCard.getAttribute('href');
-  }
-
-  async getGitHubHref(): Promise<string | null> {
-    return this.githubCard.getAttribute('href');
-  }
-
-  async clickTelegramCard(): Promise<void> {
-    this.logger.info('Clicking Telegram card to trigger QR flip');
-    await this.safeClick(this.telegramCard);
-  }
-
-  async clickBackToContact(): Promise<void> {
-    this.logger.info('Clicking Back to Contact button');
-    await this.safeClick(this.backToContactButton);
+  async expectSectionHeadingContains(expected: string): Promise<void> {
+    await expect(this.sectionHeading, `Contact heading should contain "${expected}"`).toContainText(
+      expected,
+    );
   }
 
   async expectStatusBadgeVisible(): Promise<void> {
@@ -84,16 +52,45 @@ export class ContactPage extends BasePage {
     await expect(this.emailCard, 'Email contact card should be visible').toBeVisible();
   }
 
-  async getCopyrightText(): Promise<string> {
-    return this.getText(this.copyrightText);
+  async expectEmailHref(expectedEmail: string): Promise<void> {
+    await expect(this.emailCard, 'Email contact link href should match').toHaveAttribute(
+      'href',
+      `mailto:${expectedEmail}`,
+    );
   }
 
-  async getFooterLinkedInHref(): Promise<string | null> {
-    return this.footerLinkedIn.getAttribute('href');
+  async expectLinkedInCardHref(expectedUrl: string): Promise<void> {
+    await expect(this.linkedInCard, 'LinkedIn contact card href should match').toHaveAttribute(
+      'href',
+      expectedUrl,
+    );
   }
 
-  async getFooterGitHubHref(): Promise<string | null> {
-    return this.footerGitHub.getAttribute('href');
+  async expectGitHubCardHref(expectedUrl: string): Promise<void> {
+    await expect(this.githubCard, 'GitHub contact card href should match').toHaveAttribute(
+      'href',
+      expectedUrl,
+    );
+  }
+
+  async expectFooterLinkedInHref(expectedUrl: string): Promise<void> {
+    await expect(this.footerLinkedIn, 'Footer LinkedIn link href should match').toHaveAttribute(
+      'href',
+      expectedUrl,
+    );
+  }
+
+  async expectFooterGitHubHref(expectedUrl: string): Promise<void> {
+    await expect(this.footerGitHub, 'Footer GitHub link href should match').toHaveAttribute(
+      'href',
+      expectedUrl,
+    );
+  }
+
+  async expectCopyrightContains(expectedText: string): Promise<void> {
+    await expect(this.copyrightText, `Copyright should contain "${expectedText}"`).toContainText(
+      expectedText,
+    );
   }
 
   async waitForSectionVisible(): Promise<void> {

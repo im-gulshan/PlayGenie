@@ -1,4 +1,3 @@
-import { expect } from '@playwright/test';
 import config from '../config/saucedemo.config';
 import { Given, When, Then } from '../support/steps';
 import { sauceDemoData } from '../data';
@@ -27,7 +26,5 @@ Then('the SauceDemo dashboard should be visible', async function () {
 });
 
 Then('I should see a locked out error message', async function () {
-  await this.pages.loginPage.waitForErrorMessage();
-  const errorMessage = await this.pages.loginPage.getErrorMessage();
-  expect(errorMessage).toBe(sauceDemoData.messages.lockedOutError);
+  await this.pages.loginPage.expectErrorMessage(sauceDemoData.messages.lockedOutError);
 });

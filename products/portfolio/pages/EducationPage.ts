@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -11,25 +11,39 @@ import { Logger } from '@core/utils/logger';
  * - Year range
  */
 export class EducationPage extends BasePage {
-  readonly educationSection: Locator;
-  readonly sectionHeading: Locator;
-  readonly sectionSubtitle: Locator;
-  readonly educationCards: Locator;
+  private readonly educationSection: Locator;
+  private readonly sectionHeading: Locator;
+  private readonly educationCards: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
     this.educationSection = page.locator('#education');
-    this.sectionHeading = page.locator('#education h2');
-    this.sectionSubtitle = page.locator('#education p').first();
-    // Cards are direct group/article children inside the grid
-    this.educationCards = page.locator(
-      "//div[contains(@class, 'flex items-start justify-between')]//span[contains(@class, '700')]",
+    this.sectionHeading = this.educationSection.locator('h2');
+    // Scoped to #education so the selector cannot accidentally match other sections
+    this.educationCards = this.educationSection.locator(
+      "xpath=.//div[contains(@class, 'flex items-start justify-between')]//span[contains(@class, '700')]",
     );
   }
 
-  async getSectionHeading(): Promise<string> {
-    return this.getText(this.sectionHeading);
+  async expectSectionHeading(expected: string): Promise<void> {
+    await expect(this.sectionHeading, `Education heading should be "${expected}"`).toHaveText(
+      expected,
+    );
+  }
+
+  async expectCardCount(expectedCount: number): Promise<void> {
+    await expect(
+      this.educationCards,
+      `Should display ${expectedCount} education cards`,
+    ).toHaveCount(expectedCount);
+  }
+
+  async expectFirstInstitutionContains(expectedName: string): Promise<void> {
+    await expect(
+      this.educationCards.first(),
+      `First institution should contain "${expectedName}"`,
+    ).toContainText(expectedName);
   }
 
   async getCardCount(): Promise<number> {
@@ -40,17 +54,7 @@ export class EducationPage extends BasePage {
    * Get the institution name from the nth education card (0-indexed).
    */
   async getInstitutionName(index: number): Promise<string> {
-    const card = this.educationCards.nth(index);
-    return this.getText(card);
-  }
-
-  /**
-   * Get the degree text from the nth education card (0-indexed).
-   */
-  async getDegree(index: number): Promise<string> {
-    const card = this.educationCards.nth(index);
-    const degree = card.locator('p').first();
-    return this.getText(degree);
+    return this.getText(this.educationCards.nth(index));
   }
 
   async waitForSectionVisible(): Promise<void> {

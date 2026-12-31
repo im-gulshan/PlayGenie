@@ -15,54 +15,41 @@ import { Logger } from '@core/utils/logger';
  * - Clicking a collapsed card header toggles it open
  */
 export class ExperiencePage extends BasePage {
-  readonly experienceSection: Locator;
-  readonly sectionHeading: Locator;
-  readonly sectionSubtitle: Locator;
-  readonly companyCards: Locator;
+  private readonly experienceSection: Locator;
+  private readonly sectionHeading: Locator;
+  private readonly companyCards: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
     this.experienceSection = page.locator('#experience');
-    this.sectionHeading = page.locator('#experience h2');
-    this.sectionSubtitle = page.locator('#experience p').first();
+    this.sectionHeading = this.experienceSection.locator('h2');
     // Each company card is a clickable div (cursor-pointer) inside the section
-    this.companyCards = page.locator('#experience [class*="cursor-pointer"]');
+    this.companyCards = this.experienceSection.locator('[class*="cursor-pointer"]');
   }
 
   async expectSectionVisible(): Promise<void> {
     await expect(this.experienceSection, 'Experience section should be visible').toBeVisible();
   }
 
-  async getSectionHeading(): Promise<string> {
-    return this.getText(this.sectionHeading);
+  async expectSectionHeading(expected: string): Promise<void> {
+    await expect(this.sectionHeading, `Experience heading should be "${expected}"`).toHaveText(
+      expected,
+    );
   }
 
-  async getSectionSubtitle(): Promise<string> {
-    return this.getText(this.sectionSubtitle);
+  async expectCompanyCardCount(expectedCount: number): Promise<void> {
+    await expect(this.companyCards, `Should show ${expectedCount} company cards`).toHaveCount(
+      expectedCount,
+    );
   }
 
-  async getCompanyCardCount(): Promise<number> {
-    return this.companyCards.count();
-  }
-
-  /**
-   * Get the company name from the nth card (0-indexed).
-   */
-  async getCompanyName(index: number): Promise<string> {
-    const card = this.companyCards.nth(index);
-    // Company name is in the first child div of the card header
-    const companyNameEl = card.locator('div').first();
-    return this.getText(companyNameEl);
-  }
-
-  /**
-   * Get the role/title from the nth card (0-indexed).
-   */
-  async getCompanyRole(index: number): Promise<string> {
-    const card = this.companyCards.nth(index);
-    const roleEl = card.locator('p').first();
-    return this.getText(roleEl);
+  async expectCompanyNameAt(index: number, expectedCompany: string): Promise<void> {
+    const companyNameEl = this.companyCards.nth(index).locator('div').first();
+    await expect(
+      companyNameEl,
+      `Company card ${index} should contain "${expectedCompany}"`,
+    ).toContainText(expectedCompany);
   }
 
   /**
