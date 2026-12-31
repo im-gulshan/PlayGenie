@@ -6,10 +6,14 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install dependencies
-RUN npm ci --legacy-peer-deps
+RUN npm ci
 
 # Copy source code
 COPY . .
+
+# Ensure containerized runs default to CI/headless mode
+ENV CI=true
+ENV HEADLESS=true
 
 # Default command — override in CI to run specific products/tags
 CMD ["npm", "run", "test:saucedemo"]
