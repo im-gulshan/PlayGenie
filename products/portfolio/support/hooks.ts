@@ -17,4 +17,5 @@ Before(async function (this: PortfolioWorld) {
   this.pages = new PageManager(this.page, this.logger);
   this.logger.info(`Navigating to Portfolio: ${config.baseUrl}`);
   await this.pages.navigationPage.navigate(config.baseUrl);
+  await this.pages.navigationPage.waitForReady(config.navigationTimeout);
 });

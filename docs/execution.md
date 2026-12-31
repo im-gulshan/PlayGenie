@@ -33,7 +33,7 @@ This creates a `{Product}_{Env}_{Persona}.json` file in `.state/` that is automa
 ## 2. Environment Selection
 Change the target environment by setting `TEST_ENV`. This dynamically loads the correct config file from `config/env/`.
 
-> **Note:** `config/env/` currently only includes `qa.ts`. Add a matching file (e.g., `config/env/uat.ts`) before running with another `TEST_ENV` value.
+> **Note:** `portfolio` supports `TEST_ENV=local` (`http://localhost:3000/`), `qa`, and `prod` (`https://gulshan-sdet.in/`) directly via `envBaseUrls` in `products/portfolio/config/portfolio.config.ts`. `config/env/` currently only includes `qa.ts` (used by `saucedemo`).
 
 **Linux / Mac:**
 ```bash
@@ -44,6 +44,20 @@ TEST_ENV=qa npm run test:portfolio
 **Windows (PowerShell):**
 ```powershell
 $env:TEST_ENV="qa"; npm run test:saucedemo
+
+# Portfolio — Local (http://localhost:3000/)
+# Headed (shows browser windows)
+$env:TEST_ENV="local"; $env:HEADLESS="false"; npm run test:portfolio
+
+# Headless (faster, no browser windows)
+$env:TEST_ENV="local"; $env:HEADLESS="true"; npm run test:portfolio
+
+# Portfolio — Prod (https://gulshan-sdet.in/)
+# Headed (shows browser windows)
+$env:TEST_ENV="prod"; $env:HEADLESS="false"; npm run test:portfolio
+
+# Headless (faster, no browser windows)
+$env:TEST_ENV="prod"; $env:HEADLESS="true"; npm run test:portfolio
 ```
 
 ---

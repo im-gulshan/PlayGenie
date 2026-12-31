@@ -24,11 +24,25 @@ These map internally to `cucumber-js -p <profile>`.
 Set `TEST_ENV` to switch the target environment. This loads the corresponding
 file from `config/env/`.
 
-> **Note:** `config/env/` currently only includes `qa.ts`. Add a matching file (e.g., `config/env/uat.ts`) before running with another `TEST_ENV` value.
+> **Note:** `portfolio` supports `TEST_ENV=local` (`http://localhost:3000/`), `qa`, and `prod` (`https://gulshan-sdet.in/`) directly via `envBaseUrls` in `products/portfolio/config/portfolio.config.ts`. `config/env/` currently only includes `qa.ts` (used by `saucedemo`).
 
 ```powershell
 # Windows PowerShell
 $env:TEST_ENV="qa"; npm run test:saucedemo
+
+# Portfolio — Local (http://localhost:3000/)
+# Headed (shows browser windows)
+$env:TEST_ENV="local"; $env:HEADLESS="false"; npm run test:portfolio
+
+# Headless (faster, no browser windows)
+$env:TEST_ENV="local"; $env:HEADLESS="true"; npm run test:portfolio
+
+# Portfolio — Prod (https://gulshan-sdet.in/)
+# Headed (shows browser windows)
+$env:TEST_ENV="prod"; $env:HEADLESS="false"; npm run test:portfolio
+
+# Headless (faster, no browser windows)
+$env:TEST_ENV="prod"; $env:HEADLESS="true"; npm run test:portfolio
 
 # Linux / Mac
 TEST_ENV=qa npm run test:saucedemo

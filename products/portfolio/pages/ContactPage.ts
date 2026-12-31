@@ -26,16 +26,14 @@ export class ContactPage extends BasePage {
     super(page, logger);
 
     this.contactSection = page.locator('#contact');
-    this.sectionHeading = page.locator('#contact h2');
-    this.statusBadge = page.locator('#contact').getByText('Available for Opportunities').first();
-    // Social contact cards — identified by their link hrefs
-    this.emailCard = page.locator('#contact a[href^="mailto"]').first();
-    this.linkedInCard = page.locator('#contact a[href*="linkedin.com"]').first();
-    this.githubCard = page.locator('#contact a[href*="github.com"]').first();
-    // Footer
-    this.footerLinkedIn = page.locator('footer').getByRole('link', { name: 'LinkedIn' });
-    this.footerGitHub = page.locator('footer').getByRole('link', { name: 'GitHub' });
-    this.copyrightText = page.locator('footer p');
+    this.sectionHeading = page.getByTestId('contact-heading');
+    this.statusBadge = page.getByTestId('contact-status-badge');
+    this.emailCard = page.getByTestId('contact-email-card');
+    this.linkedInCard = page.getByTestId('contact-linkedin-card');
+    this.githubCard = page.getByTestId('contact-github-card');
+    this.footerLinkedIn = page.getByTestId('footer-linkedin-link');
+    this.footerGitHub = page.getByTestId('footer-github-link');
+    this.copyrightText = page.getByTestId('footer-copyright');
   }
 
   async expectSectionHeadingContains(expected: string): Promise<void> {
