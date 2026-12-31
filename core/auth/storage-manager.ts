@@ -12,11 +12,17 @@ import config from '@config/global.config';
  * to maintain separate authentication states.
  */
 export class StorageManager {
-  static getStoragePath(product: string, env: string, persona: string): string {
+  static ensureStateDir(): void {
     if (!fs.existsSync(config.stateDir)) {
       fs.mkdirSync(config.stateDir, { recursive: true });
     }
-    return path.join(config.stateDir, `${product}_${env}_${persona}.json`);
+  }
+
+  static getStoragePath(product: string, env: string, persona: string): string {
+    const safeProduct = product.trim().toLowerCase();
+    const safeEnv = env.trim().toLowerCase();
+    const safePersona = persona.trim().toLowerCase();
+    return path.join(config.stateDir, `${safeProduct}_${safeEnv}_${safePersona}.json`);
   }
 
   static hasStorageState(product: string, env: string, persona: string): boolean {
