@@ -8,7 +8,6 @@
   "scripts": {
     "test:saucedemo": "cucumber-js -p saucedemo",
     "test:portfolio": "cucumber-js -p portfolio",
-    "test:unit": "node --import tsx --test tests/unit/**/*.test.ts",
     "auth:saucedemo": "tsx products/saucedemo/auth/setup.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
