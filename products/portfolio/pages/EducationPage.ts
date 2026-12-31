@@ -19,11 +19,8 @@ export class EducationPage extends BasePage {
     super(page, logger);
 
     this.educationSection = page.locator('#education');
-    this.sectionHeading = this.educationSection.locator('h2');
-    // Scoped to #education so the selector cannot accidentally match other sections
-    this.educationCards = this.educationSection.locator(
-      "xpath=.//div[contains(@class, 'flex items-start justify-between')]//span[contains(@class, '700')]",
-    );
+    this.sectionHeading = page.getByTestId('education-heading');
+    this.educationCards = this.educationSection.getByTestId('education-institution');
   }
 
   async expectSectionHeading(expected: string): Promise<void> {

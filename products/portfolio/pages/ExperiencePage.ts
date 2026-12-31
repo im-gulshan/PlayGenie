@@ -22,10 +22,9 @@ export class ExperiencePage extends BasePage {
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
-    this.experienceSection = page.locator('#experience');
-    this.sectionHeading = this.experienceSection.locator('h2');
-    // Each company card is a clickable div (cursor-pointer) inside the section
-    this.companyCards = this.experienceSection.locator('[class*="cursor-pointer"]');
+    this.experienceSection = page.getByTestId('experience-section');
+    this.sectionHeading = page.getByTestId('experience-heading');
+    this.companyCards = this.experienceSection.getByTestId('experience-card');
   }
 
   async expectSectionVisible(): Promise<void> {
@@ -45,7 +44,7 @@ export class ExperiencePage extends BasePage {
   }
 
   async expectCompanyNameAt(index: number, expectedCompany: string): Promise<void> {
-    const companyNameEl = this.companyCards.nth(index).locator('div').first();
+    const companyNameEl = this.companyCards.nth(index).getByTestId('experience-company-name');
     await expect(
       companyNameEl,
       `Company card ${index} should contain "${expectedCompany}"`,
@@ -53,16 +52,23 @@ export class ExperiencePage extends BasePage {
   }
 
   /**
-   * Click the nth card header to expand/collapse it.
+   * Click the nth card header button to expand/collapse it.
    */
   async toggleCard(index: number): Promise<void> {
     this.logger.info(`Toggling experience card at index: ${index}`);
-    await this.safeClick(this.companyCards.nth(index));
+    await this.safeClick(this.companyCards.nth(index).getByTestId('experience-card-toggle'));
   }
 
   async expectCardExpanded(index: number): Promise<void> {
-    const list = this.experienceSection.locator('ul').nth(index);
-    await expect(list, `Experience card at index ${index} should be expanded`).toBeVisible();
+    const card = this.companyCards.nth(index);
+    await expect(
+      card.getByTestId('experience-card-toggle'),
+      `Experience card ${index} toggle should have aria-expanded="true"`,
+    ).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      card.getByTestId('experience-card-details'),
+      `Experience card at index ${index} details should be visible`,
+    ).toBeVisible();
   }
 
   async waitForSectionVisible(): Promise<void> {

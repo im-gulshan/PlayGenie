@@ -18,12 +18,9 @@ export class InnovationsPage extends BasePage {
     super(page, logger);
 
     this.innovationsSection = page.locator('#innovations');
-    this.sectionHeading = this.innovationsSection.locator('h2');
-    // Scoped to #innovations so the selector cannot accidentally match other sections
-    this.accordionItems = this.innovationsSection.locator(
-      "xpath=.//span[contains(@class, 'text-sm sm:text-base leading-snug')]",
-    );
-    this.accordionCards = this.innovationsSection.locator('div.rounded-xl.border.overflow-hidden');
+    this.sectionHeading = page.getByTestId('innovations-heading');
+    this.accordionItems = this.innovationsSection.getByTestId('innovation-title');
+    this.accordionCards = this.innovationsSection.getByTestId('innovation-card');
   }
 
   async expectSectionHeading(expected: string): Promise<void> {
@@ -45,25 +42,37 @@ export class InnovationsPage extends BasePage {
   }
 
   /**
-   * Expand the nth accordion item.
+   * Toggle the nth accordion item via its accessible button.
    */
   async expandItem(index: number): Promise<void> {
     this.logger.info(`Toggling innovation item at index: ${index}`);
-    await this.safeClick(this.accordionItems.nth(index));
+    await this.safeClick(this.accordionCards.nth(index).getByTestId('innovation-toggle'));
   }
 
   private getExpandedContent(index: number): Locator {
-    return this.accordionCards.nth(index).locator('xpath=./div[@class="overflow-hidden"]');
+    return this.accordionCards.nth(index).getByTestId('innovation-content');
   }
 
   async expectItemExpanded(index: number): Promise<void> {
-    const descEl = this.getExpandedContent(index);
-    await expect(descEl, `Innovation item at index ${index} should be expanded`).toBeVisible();
+    await expect(
+      this.accordionCards.nth(index).getByTestId('innovation-toggle'),
+      `Innovation item ${index} toggle should have aria-expanded="true"`,
+    ).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      this.getExpandedContent(index),
+      `Innovation item at index ${index} should be expanded`,
+    ).toBeVisible();
   }
 
   async expectItemCollapsed(index: number): Promise<void> {
-    const descEl = this.getExpandedContent(index);
-    await expect(descEl, `Innovation item at index ${index} should be collapsed`).toBeHidden();
+    await expect(
+      this.accordionCards.nth(index).getByTestId('innovation-toggle'),
+      `Innovation item ${index} toggle should have aria-expanded="false"`,
+    ).toHaveAttribute('aria-expanded', 'false');
+    await expect(
+      this.getExpandedContent(index),
+      `Innovation item at index ${index} should be collapsed`,
+    ).toBeHidden();
   }
 
   async waitForSectionVisible(): Promise<void> {

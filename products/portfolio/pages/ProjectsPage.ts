@@ -21,12 +21,9 @@ export class ProjectsPage extends BasePage {
     super(page, logger);
 
     this.projectsSection = page.locator('#projects');
-    this.sectionHeading = this.projectsSection.locator('h2');
-    // Full card wrapper containing both the accordion header and expanded GitHub link
-    // (Previously `[class*="group"]` only matched the header sibling, not the card.)
-    this.projectCards = this.projectsSection.locator('div.rounded-xl.border.overflow-hidden');
-    // GitHub links within the section
-    this.githubLinks = this.projectsSection.locator('a[href*="github.com"]');
+    this.sectionHeading = page.getByTestId('projects-heading');
+    this.projectCards = this.projectsSection.getByTestId('project-card');
+    this.githubLinks = this.projectsSection.getByTestId('project-github-link');
   }
 
   async expectSectionHeading(expected: string): Promise<void> {
@@ -44,7 +41,7 @@ export class ProjectsPage extends BasePage {
     expect(cardCount, 'Expected at least one project card').toBeGreaterThan(0);
     for (let i = 0; i < cardCount; i++) {
       await expect(
-        this.projectCards.nth(i).locator('a[href*="github.com"]').first(),
+        this.projectCards.nth(i).getByTestId('project-github-link'),
         `Project card ${i} should contain a GitHub link`,
       ).toBeVisible();
     }

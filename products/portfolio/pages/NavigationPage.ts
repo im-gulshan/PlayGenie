@@ -25,10 +25,10 @@ export class NavigationPage extends BasePage {
 
     this.htmlRoot = page.locator('html');
     this.headerNav = page.locator('header nav');
-    this.stickyTabBar = page.locator('#sections-container');
+    this.stickyTabBar = page.getByTestId('section-nav');
     this.themeToggleButton = page.getByRole('button', { name: 'Toggle theme' });
-    this.scrollToTopButton = page.getByRole('button', { name: 'Scroll to top' });
-    this.brandHeading = page.locator('header').getByRole('heading', { level: 1 });
+    this.scrollToTopButton = page.getByTestId('scroll-to-top');
+    this.brandHeading = page.getByTestId('header-brand');
   }
 
   async navigate(url: string): Promise<void> {
@@ -67,6 +67,10 @@ export class NavigationPage extends BasePage {
 
   async expectStickyTabBarVisible(): Promise<void> {
     await expect(this.stickyTabBar, 'Sticky tab navigation should be visible').toBeVisible();
+  }
+
+  async waitForReady(timeout?: number): Promise<void> {
+    await this.waitForVisible(this.stickyTabBar, timeout);
   }
 
   async expectScrollToTopVisible(): Promise<void> {

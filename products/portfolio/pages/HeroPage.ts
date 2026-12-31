@@ -26,27 +26,14 @@ export class HeroPage extends BasePage {
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
-    this.heroSection = page.locator('#about');
-    this.profileImage = page.getByRole('img', { name: 'Gulshan Kumar Profile' });
-    // Name is in a <strong> inside the description paragraph
-    this.nameBadge = page.locator('#about strong').first();
-    this.yearsStatValue = page
-      .locator('#about')
-      .getByText('Years Experience')
-      .locator('..')
-      .locator('span');
-    this.domainsStatValue = page
-      .locator('#about')
-      .getByText('Domains')
-      .locator('..')
-      .locator('span');
-    this.innovationsStatValue = page
-      .locator('#about')
-      .getByText('Innovations')
-      .locator('..')
-      .locator('span');
-    this.emailLink = page.getByRole('link', { name: 'gulshan.sdet@gmail.com' });
-    this.linkedInLink = page.getByRole('link', { name: 'LinkedIn Profile' });
+    this.heroSection = page.getByTestId('hero-section');
+    this.profileImage = page.getByTestId('hero-profile-image');
+    this.nameBadge = page.getByTestId('hero-name');
+    this.yearsStatValue = page.getByTestId('stat-years-experience');
+    this.domainsStatValue = page.getByTestId('stat-domains');
+    this.innovationsStatValue = page.getByTestId('stat-innovations');
+    this.emailLink = page.getByTestId('hero-email-link');
+    this.linkedInLink = page.getByTestId('hero-linkedin-link');
   }
 
   async expectHeroVisible(): Promise<void> {

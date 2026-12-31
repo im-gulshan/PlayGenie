@@ -24,13 +24,12 @@ export class SkillsPage extends BasePage {
     super(page, logger);
 
     this.skillsSection = page.locator('#skills');
-    this.sectionHeading = this.skillsSection.locator('h2');
-    // Desktop pill category buttons — the hidden md:flex container
-    this.desktopCategoryButtons = this.skillsSection.locator('.hidden.md\\:flex button');
-    // Skill tags container (rendered items after category is selected)
-    this.skillTagsContainer = this.skillsSection.locator('div.flex-1');
-    // Individual skill tags
-    this.skillTags = this.skillTagsContainer.locator('span');
+    this.sectionHeading = page.getByTestId('skills-heading');
+    this.desktopCategoryButtons = page
+      .getByTestId('skill-categories')
+      .getByTestId('skill-category-tab');
+    this.skillTagsContainer = page.getByTestId('skill-tags-list');
+    this.skillTags = this.skillTagsContainer.getByTestId('skill-tag');
   }
 
   async expectSectionHeading(expected: string): Promise<void> {
