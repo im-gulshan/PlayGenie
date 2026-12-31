@@ -2,12 +2,18 @@
   "name": "playgenie",
   "version": "1.0.0",
   "description": "Multi-product UI Automation Framework using Playwright and Cucumber",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test:saucedemo": "cucumber-js -p saucedemo",
     "test:portfolio": "cucumber-js -p portfolio",
+    "test:unit": "node --import tsx --test tests/unit/**/*.test.ts",
     "auth:saucedemo": "tsx products/saucedemo/auth/setup.ts",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,js,json}\"",
+    "format": "prettier --write \"**/*.{ts,js,mjs,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,js,mjs,json}\"",
     "report": "tsx core/reporting/generate-report.ts",
     "generate:product": "tsx scripts/generate-product.ts",
     "prepare": "husky"
@@ -24,9 +30,8 @@
   "devDependencies": {
     "@cucumber/cucumber": "^10.0.0",
     "@eslint/js": "^9.0.0",
-    "@playwright/test": "^1.40.0",
-    "@types/node": "^26.3.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@playwright/test": "1.62.1",
+    "@types/node": "^20.17.0",
     "dotenv": "^16.4.5",
     "eslint": "^9.0.0",
     "husky": "^9.0.0",

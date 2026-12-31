@@ -59,7 +59,7 @@ this (scenario's World object)
 
 1. **Declared:** `pages` on `CustomWorld` in [`core/browser/CustomWorld.ts`](../core/browser/CustomWorld.ts)
 2. **Assigned:** `this.pages = new PageManager(this.page, this.logger)` in [`products/portfolio/support/hooks.ts`](../products/portfolio/support/hooks.ts)
-3. **Typed:** `PortfolioWorld` in [`products/portfolio/support/steps.ts`](../products/portfolio/support/steps.ts) (gives TypeScript autocomplete for `this.pages.contactPage`)
+3. **Typed:** `PortfolioWorld` in [`products/portfolio/support/types.ts`](../products/portfolio/support/types.ts) bound via `createTypedSteps<PortfolioWorld>()` in [`products/portfolio/support/steps.ts`](../products/portfolio/support/steps.ts) (gives TypeScript autocomplete for `this.pages.contactPage`)
 
 ---
 

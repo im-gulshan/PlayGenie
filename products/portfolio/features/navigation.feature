@@ -1,4 +1,4 @@
-﻿@portfolio @navigation @smoke
+@portfolio @navigation @smoke
 Feature: Portfolio Navigation
   As a visitor
   I want to use the navigation controls
@@ -14,10 +14,6 @@ Feature: Portfolio Navigation
     Then the brand name "Gulshan Kumar" should appear in the header
 
   Scenario: Theme toggle button is visible
-    Then the theme toggle button should be visible
-
-  Scenario: Theme toggle changes the theme
-    When I click the theme toggle button
     Then the theme toggle button should be visible
 
   Scenario: Clicking Experience tab navigates to Experience section

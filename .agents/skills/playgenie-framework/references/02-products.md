@@ -67,15 +67,15 @@ read this document first.
 
 | File | Tags | Scenarios covered |
 |---|---|---|
-| [`features/hero.feature`](../../../products/portfolio/features/hero.feature) | `@portfolio @hero @smoke` | Hero section content — name, stats (`7+` years, `4` domains, `7+` innovations), email, LinkedIn link, page title |
-| [`features/navigation.feature`](../../../products/portfolio/features/navigation.feature) | `@portfolio @navigation @smoke` | Tab navigation, header nav links, sticky nav visibility, scroll-to-top, brand name |
-| [`features/experience.feature`](../../../products/portfolio/features/experience.feature) | `@portfolio @experience` | Experience section — subtitle, company names, roles, periods |
+| [`features/hero.feature`](../../../products/portfolio/features/hero.feature) | `@portfolio @hero @smoke` | Hero section content — name, stats (`7+` years, `4` domains, `7+` innovations), email, LinkedIn visibility & href, page title |
+| [`features/navigation.feature`](../../../products/portfolio/features/navigation.feature) | `@portfolio @navigation @smoke` | Tab navigation, sticky nav visibility, theme toggle button visibility, brand name |
+| [`features/experience.feature`](../../../products/portfolio/features/experience.feature) | `@portfolio @experience` | Experience section — heading, company count, company names, accordion expand |
 | [`features/skills.feature`](../../../products/portfolio/features/skills.feature) | `@portfolio @skills` | Skills section — 6 category tabs and skill tags per category |
-| [`features/projects.feature`](../../../products/portfolio/features/projects.feature) | `@portfolio @projects` | Projects section — subtitle, project names, GitHub links |
+| [`features/projects.feature`](../../../products/portfolio/features/projects.feature) | `@portfolio @projects` | Projects section — heading, card count, per-card GitHub link, first GitHub link |
 | [`features/innovations.feature`](../../../products/portfolio/features/innovations.feature) | `@portfolio @innovations` | Innovations section — at least 6 items, expected titles, first item default-expanded & toggle behavior |
-| [`features/education.feature`](../../../products/portfolio/features/education.feature) | `@portfolio @education` | Education section — subtitle, institution names, degree names |
-| [`features/contact.feature`](../../../products/portfolio/features/contact.feature) | `@portfolio @contact` | Contact section — status badge, heading, location, email, social links, copyright |
-| [`features/theme_toggle.feature`](../../../products/portfolio/features/theme_toggle.feature) | `@portfolio @theme` | Dark/light mode toggle — button presence, toggle switching, toggle back |
+| [`features/education.feature`](../../../products/portfolio/features/education.feature) | `@portfolio @education` | Education section — heading, 3 cards, institution names |
+| [`features/contact.feature`](../../../products/portfolio/features/contact.feature) | `@portfolio @contact` | Contact section — availability badge, email/LinkedIn/GitHub cards, footer links, copyright, scroll-to-top |
+| [`features/theme_toggle.feature`](../../../products/portfolio/features/theme_toggle.feature) | `@portfolio @theme` | Dark/light mode toggle — button presence, actual `html.dark` toggle, toggle back to initial theme |
 
 ---
 
@@ -116,7 +116,7 @@ read this document first.
 
 | File | Purpose |
 |---|---|
-| [`auth/setup.ts`](../../../products/saucedemo/auth/setup.ts) | Standalone script. Launches Chromium headless, performs UI login via `LoginPage`, saves storageState to `.state/SauceDemo_{env}_default.json`. Idempotent: skips if file already exists. Reads credentials from `SAUCE_USERNAME` and `SAUCE_PASSWORD` env vars (set in `.env`). Run via: `npm run auth:saucedemo`. |
+| [`auth/setup.ts`](../../../products/saucedemo/auth/setup.ts) | Standalone script. Launches Chromium headless, performs UI login via `LoginPage`, confirms dashboard via `ProductsPage.expectDashboardVisible()`, saves storageState to `.state/saucedemo_{env}_default.json`. Reuses fresh state within TTL unless `--force` is passed. Reads credentials from `SAUCE_USERNAME` and `SAUCE_PASSWORD` env vars (set in `.env`). Run via: `npm run auth:saucedemo`. |
 
 ---
 
@@ -144,8 +144,8 @@ read this document first.
 | File | Purpose |
 |---|---|
 | [`support/hooks.ts`](../../../products/saucedemo/support/hooks.ts) | Product-level `Before` hook. Sets `this.sharedData.productName = 'SauceDemo'` and creates `PageManager`. |
-| [`support/types.ts`](../../../products/saucedemo/support/types.ts) | Defines `SauceDemoWorld` (extends `CustomWorld`, narrows `pages` to `PageManager`) and `SauceDemoSharedState` (`productName?`, `firstProdName?`, `allProductsName?: string[]`). |
-| [`support/steps.ts`](../../../products/saucedemo/support/steps.ts) | Typed wrappers for `Given`, `When`, `Then` bound to `SauceDemoWorld`. All saucedemo step files MUST import from here. |
+| [`support/types.ts`](../../../products/saucedemo/support/types.ts) | Defines `SauceDemoWorld` (extends `Omit<CustomWorld, 'sharedData'>`, narrows `pages` to `PageManager`) and `SauceDemoSharedState` (`productName?`, `firstProdName?`, `firstProdPrice?`, `allProductsName?`, `allProductsPrice?`). |
+| [`support/steps.ts`](../../../products/saucedemo/support/steps.ts) | Typed `Given`, `When`, `Then` wrappers created via `createTypedSteps<SauceDemoWorld>()` from `@core/browser/steps`. |
 
 ---
 
@@ -154,12 +154,12 @@ read this document first.
 | File | Purpose |
 |---|---|
 | [`pages/PageManager.ts`](../../../products/saucedemo/pages/PageManager.ts) | Aggregates all 6 page objects. Instantiated once per scenario. |
-| [`pages/LoginPage.ts`](../../../products/saucedemo/pages/LoginPage.ts) | Username input, password input, login button, error message handling. |
-| [`pages/ProductsPage.ts`](../../../products/saucedemo/pages/ProductsPage.ts) | Product inventory list, sort dropdown, add-to-cart buttons. |
-| [`pages/CartPage.ts`](../../../products/saucedemo/pages/CartPage.ts) | Shopping cart — items list, quantities, checkout button. |
-| [`pages/CheckoutInfoPage.ts`](../../../products/saucedemo/pages/CheckoutInfoPage.ts) | Checkout information form — first name, last name, postal code. |
-| [`pages/CheckoutOverviewPage.ts`](../../../products/saucedemo/pages/CheckoutOverviewPage.ts) | Order summary — item list, totals, finish button. |
-| [`pages/CheckoutCompletePage.ts`](../../../products/saucedemo/pages/CheckoutCompletePage.ts) | Order confirmation / thank you page. |
+| [`pages/LoginPage.ts`](../../../products/saucedemo/pages/LoginPage.ts) | Username input, password input (`fillSecret`), login button, error message assertion. |
+| [`pages/ProductsPage.ts`](../../../products/saucedemo/pages/ProductsPage.ts) | Inventory navigation, URL + title dashboard check, card-scoped single/multiple add-to-cart returning `{ name, price }`. |
+| [`pages/CartPage.ts`](../../../products/saucedemo/pages/CartPage.ts) | Shopping cart checkout button. |
+| [`pages/CheckoutInfoPage.ts`](../../../products/saucedemo/pages/CheckoutInfoPage.ts) | Checkout information form — first name, last name, postal code, continue button. |
+| [`pages/CheckoutOverviewPage.ts`](../../../products/saucedemo/pages/CheckoutOverviewPage.ts) | Order summary assertions (names, prices, subtotal) and finish button. |
+| [`pages/CheckoutCompletePage.ts`](../../../products/saucedemo/pages/CheckoutCompletePage.ts) | Order confirmation header assertion. |
 
 ---
 
@@ -167,8 +167,8 @@ read this document first.
 
 | File | Tags | Scenarios covered |
 |---|---|---|
-| [`features/login.feature`](../../../products/saucedemo/features/login.feature) | `@saucedemo @login @smoke` | Login with valid credentials, invalid credentials, locked-out user |
-| [`features/product_validation.feature`](../../../products/saucedemo/features/product_validation.feature) | `@saucedemo @purchase` | Product listing, sorting, add to cart, checkout flow, order confirmation |
+| [`features/login.feature`](../../../products/saucedemo/features/login.feature) | `@saucedemo @login @smoke` | Valid user login outline (`@login` opts out of saved `storageState`) and locked-out user error |
+| [`features/product_validation.feature`](../../../products/saucedemo/features/product_validation.feature) | `@saucedemo @purchase` | Reuses saved `storageState`; single- and multi-product checkout with name/price/subtotal & confirmation checks |
 
 ---
 
@@ -176,5 +176,5 @@ read this document first.
 
 | File | Covers |
 |---|---|
-| [`steps/login.steps.ts`](../../../products/saucedemo/steps/login.steps.ts) | Login/logout step definitions |
-| [`steps/product_validation.steps.ts`](../../../products/saucedemo/steps/product_validation.steps.ts) | Product listing, cart, full checkout flow step definitions |
+| [`steps/login.steps.ts`](../../../products/saucedemo/steps/login.steps.ts) | Login and locked-out error step definitions |
+| [`steps/product_validation.steps.ts`](../../../products/saucedemo/steps/product_validation.steps.ts) | Authenticated inventory navigation, cart, and full checkout flow step definitions |

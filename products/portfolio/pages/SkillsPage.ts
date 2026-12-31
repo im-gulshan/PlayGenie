@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
@@ -14,57 +14,58 @@ import { Logger } from '@core/utils/logger';
  * - Skill tags (technologies) are rendered as a list after selecting a category.
  */
 export class SkillsPage extends BasePage {
-  readonly skillsSection: Locator;
-  readonly sectionHeading: Locator;
-  readonly sectionSubtitle: Locator;
-  readonly desktopCategoryButtons: Locator;
-  readonly skillTagsContainer: Locator;
-  readonly skillTags: Locator;
+  private readonly skillsSection: Locator;
+  private readonly sectionHeading: Locator;
+  private readonly desktopCategoryButtons: Locator;
+  private readonly skillTagsContainer: Locator;
+  private readonly skillTags: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
     this.skillsSection = page.locator('#skills');
-    this.sectionHeading = page.locator('#skills h2');
-    this.sectionSubtitle = page.locator('#skills p').first();
+    this.sectionHeading = this.skillsSection.locator('h2');
     // Desktop pill category buttons — the hidden md:flex container
-    this.desktopCategoryButtons = page.locator('#skills .hidden.md\\:flex button');
+    this.desktopCategoryButtons = this.skillsSection.locator('.hidden.md\\:flex button');
     // Skill tags container (rendered items after category is selected)
-    this.skillTagsContainer = page.locator('#skills div.flex-1');
+    this.skillTagsContainer = this.skillsSection.locator('div.flex-1');
     // Individual skill tags
     this.skillTags = this.skillTagsContainer.locator('span');
   }
 
-  async getSectionHeading(): Promise<string> {
-    return this.getText(this.sectionHeading);
+  async expectSectionHeading(expected: string): Promise<void> {
+    await expect(this.sectionHeading, `Skills heading should be "${expected}"`).toHaveText(
+      expected,
+    );
+  }
+
+  async expectCategoryCount(expectedCount: number): Promise<void> {
+    await expect(
+      this.desktopCategoryButtons,
+      `Should have ${expectedCount} skill category tabs`,
+    ).toHaveCount(expectedCount);
+  }
+
+  async expectSkillTagVisible(expectedSkill: string): Promise<void> {
+    await expect(
+      this.skillTags.filter({ hasText: expectedSkill }).first(),
+      `Skill tag "${expectedSkill}" should be visible`,
+    ).toBeVisible();
   }
 
   async getCategoryNames(): Promise<string[]> {
     return this.getTexts(this.desktopCategoryButtons);
   }
 
-  async getCategoryCount(): Promise<number> {
-    return this.desktopCategoryButtons.count();
-  }
-
   /**
-   * Click a skill category button by its exact name.
-   * @param categoryName - e.g. 'Automation Testing'
+   * Click a skill category button by its name.
+   * @param categoryName - e.g. 'Automation'
    */
   async clickCategory(categoryName: string): Promise<void> {
     this.logger.info(`Clicking skill category: ${categoryName}`);
     const btn = this.desktopCategoryButtons.filter({ hasText: categoryName }).first();
-    if ((await btn.count()) === 0) {
-      const available = await this.getCategoryNames();
-      throw new Error(
-        `Skill category "${categoryName}" not found. Available categories: ${JSON.stringify(available)}`,
-      );
-    }
+    await expect(btn, `Skill category "${categoryName}" should be visible`).toBeVisible();
     await this.safeClick(btn);
-  }
-
-  async getSkillTagTexts(): Promise<string[]> {
-    return this.getTexts(this.skillTags);
   }
 
   async getSkillTagCount(): Promise<number> {

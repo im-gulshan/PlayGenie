@@ -27,10 +27,44 @@ export interface ProductConfigBase extends GlobalConfig {
   envName: string;
 }
 
-const config: GlobalConfig = {
-  // Browser settings
+const VALID_BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
+const VALID_TRACE_MODES = ['on', 'off', 'retain-on-failure'] as const;
+const VALID_SCREENSHOT_MODES = ['on', 'off', 'only-on-failure'] as const;
+
+export function validateGlobalConfig(cfg: GlobalConfig): GlobalConfig {
+  if (!VALID_BROWSERS.includes(cfg.browser as (typeof VALID_BROWSERS)[number])) {
+    throw new Error(
+      `Invalid BROWSER="${cfg.browser}". Allowed values: ${VALID_BROWSERS.join(', ')}`,
+    );
+  }
+  if (!VALID_TRACE_MODES.includes(cfg.trace)) {
+    throw new Error(
+      `Invalid TRACE="${cfg.trace}". Allowed values: ${VALID_TRACE_MODES.join(', ')}`,
+    );
+  }
+  if (!VALID_SCREENSHOT_MODES.includes(cfg.screenshot)) {
+    throw new Error(
+      `Invalid SCREENSHOT="${cfg.screenshot}". Allowed values: ${VALID_SCREENSHOT_MODES.join(', ')}`,
+    );
+  }
+  for (const key of [
+    'defaultTimeout',
+    'actionTimeout',
+    'navigationTimeout',
+    'apiTimeout',
+  ] as const) {
+    if (!Number.isFinite(cfg[key]) || cfg[key] <= 0) {
+      throw new Error(`Invalid timeout ${key}=${cfg[key]}. Must be a positive number.`);
+    }
+  }
+  return cfg;
+}
+
+const config: GlobalConfig = validateGlobalConfig({
+  // Browser settings (headed locally by default; headless in CI/Docker unless HEADLESS=false)
   browser: process.env.BROWSER || 'chromium',
-  headless: process.env.HEADLESS === 'true',
+  headless:
+    process.env.HEADLESS !== undefined ? process.env.HEADLESS === 'true' : Boolean(process.env.CI),
 
   // Timeouts
   defaultTimeout: 30000,
@@ -46,7 +80,7 @@ const config: GlobalConfig = {
   // Paths
   artifactsDir: path.resolve(__dirname, '../reports/artifacts'),
   stateDir: path.resolve(__dirname, '../.state'),
-};
+});
 
 /**
  * Create a fully typed product config by merging:

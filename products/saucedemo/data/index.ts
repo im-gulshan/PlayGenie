@@ -1,8 +1,20 @@
-/**
- * Environment-aware test data resolver.
- * Merges common data with environment-specific overrides.
- */
-const envName = process.env.TEST_ENV || 'qa';
+import qaData from './qa.data';
+import uatData from './uat.data';
 
-// Use dynamic require so that we don't bundle all envs
-export const sauceDemoData = require(`./${envName}.data`).default;
+export type SauceDemoData = typeof qaData;
+
+const envDataMap: Record<string, SauceDemoData> = {
+  qa: qaData,
+  uat: uatData,
+};
+
+const envName = (process.env.TEST_ENV || 'qa').toLowerCase();
+const selectedData = envDataMap[envName];
+
+if (!selectedData) {
+  throw new Error(
+    `No saucedemo test data configured for TEST_ENV="${envName}". Available: ${Object.keys(envDataMap).join(', ')}`,
+  );
+}
+
+export const sauceDemoData: SauceDemoData = selectedData;

@@ -14,17 +14,14 @@ import { Logger } from '@core/utils/logger';
  * - Scroll-down indicator
  */
 export class HeroPage extends BasePage {
-  readonly heroSection: Locator;
-  readonly profileImage: Locator;
-  readonly nameBadge: Locator;
-  readonly descriptionParagraph: Locator;
-  readonly statsContainer: Locator;
-  readonly yearsStatValue: Locator;
-  readonly domainsStatValue: Locator;
-  readonly innovationsStatValue: Locator;
-  readonly emailLink: Locator;
-  readonly linkedInLink: Locator;
-  readonly scrollDownIndicator: Locator;
+  private readonly heroSection: Locator;
+  private readonly profileImage: Locator;
+  private readonly nameBadge: Locator;
+  private readonly yearsStatValue: Locator;
+  private readonly domainsStatValue: Locator;
+  private readonly innovationsStatValue: Locator;
+  private readonly emailLink: Locator;
+  private readonly linkedInLink: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
@@ -33,9 +30,6 @@ export class HeroPage extends BasePage {
     this.profileImage = page.getByRole('img', { name: 'Gulshan Kumar Profile' });
     // Name is in a <strong> inside the description paragraph
     this.nameBadge = page.locator('#about strong').first();
-    this.descriptionParagraph = page.locator('#about p').first();
-    // Stats: the parent div contains three generic stat boxes
-    this.statsContainer = page.locator('#about').getByText('Years Experience').locator('../..');
     this.yearsStatValue = page
       .locator('#about')
       .getByText('Years Experience')
@@ -53,39 +47,52 @@ export class HeroPage extends BasePage {
       .locator('span');
     this.emailLink = page.getByRole('link', { name: 'gulshan.sdet@gmail.com' });
     this.linkedInLink = page.getByRole('link', { name: 'LinkedIn Profile' });
-    this.scrollDownIndicator = page.getByText('Scroll Down');
   }
 
   async expectHeroVisible(): Promise<void> {
     await expect(this.heroSection, 'Hero section should be visible').toBeVisible();
   }
 
-  async getNameText(): Promise<string> {
-    return this.getText(this.nameBadge);
+  async expectNameDisplayed(expectedName: string): Promise<void> {
+    await expect(this.nameBadge, `Hero name should be "${expectedName}"`).toHaveText(expectedName);
   }
 
-  async getDescriptionText(): Promise<string> {
-    return this.getText(this.descriptionParagraph);
+  async expectYearsExperience(expected: string): Promise<void> {
+    await expect(this.yearsStatValue, `Years stat should contain "${expected}"`).toContainText(
+      expected,
+    );
   }
 
-  async getYearsExperience(): Promise<string> {
-    return this.getText(this.yearsStatValue);
+  async expectDomains(expected: string): Promise<void> {
+    await expect(this.domainsStatValue, `Domains stat should contain "${expected}"`).toContainText(
+      expected,
+    );
   }
 
-  async getDomains(): Promise<string> {
-    return this.getText(this.domainsStatValue);
+  async expectInnovations(expected: string): Promise<void> {
+    await expect(
+      this.innovationsStatValue,
+      `Innovations stat should contain "${expected}"`,
+    ).toContainText(expected);
   }
 
-  async getInnovations(): Promise<string> {
-    return this.getText(this.innovationsStatValue);
+  async expectEmailHref(expectedEmail: string): Promise<void> {
+    await expect(this.emailLink, 'Hero email link href should match').toHaveAttribute(
+      'href',
+      `mailto:${expectedEmail}`,
+    );
   }
 
-  async getEmailHref(): Promise<string | null> {
-    return this.emailLink.getAttribute('href');
+  async expectLinkedInVisibleAndMatches(expectedUrl: string): Promise<void> {
+    await expect(this.linkedInLink, 'Hero LinkedIn link should be visible').toBeVisible();
+    await expect(this.linkedInLink, 'Hero LinkedIn link href should match').toHaveAttribute(
+      'href',
+      expectedUrl,
+    );
   }
 
-  async getLinkedInHref(): Promise<string | null> {
-    return this.linkedInLink.getAttribute('href');
+  async expectPageTitle(expectedTitle: string): Promise<void> {
+    await expect(this.page, `Page title should be "${expectedTitle}"`).toHaveTitle(expectedTitle);
   }
 
   async expectProfileImageVisible(): Promise<void> {

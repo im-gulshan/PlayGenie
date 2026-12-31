@@ -16,8 +16,7 @@ Then('the Skills section should be visible', async function () {
 });
 
 Then('the Skills section heading should be {string}', async function (expected: string) {
-  const heading = await this.pages.skillsPage.getSectionHeading();
-  expect(heading.trim()).toBe(expected);
+  await this.pages.skillsPage.expectSectionHeading(expected);
 });
 
 Then('the skills category tabs should contain all expected categories', async function () {
@@ -32,8 +31,7 @@ Then('the skills category tabs should contain all expected categories', async fu
 });
 
 Then('there should be {int} skill category tabs', async function (expectedCount: number) {
-  const count = await this.pages.skillsPage.getCategoryCount();
-  expect(count).toBe(expectedCount);
+  await this.pages.skillsPage.expectCategoryCount(expectedCount);
 });
 
 Then('the skill tags should be displayed', async function () {
@@ -42,7 +40,5 @@ Then('the skill tags should be displayed', async function () {
 });
 
 Then('the skill tags should include {string}', async function (expectedSkill: string) {
-  await expect(
-    this.pages.skillsPage.skillTags.filter({ hasText: expectedSkill }).first(),
-  ).toBeVisible();
+  await this.pages.skillsPage.expectSkillTagVisible(expectedSkill);
 });

@@ -1,10 +1,17 @@
-import { expect } from '@playwright/test';
-import { When, Then } from '../support/steps';
+import config from '../config/saucedemo.config';
+import { Given, When, Then } from '../support/steps';
 import { sauceDemoData } from '../data';
 
+Given('User is on the SauceDemo inventory page', async function () {
+  await this.pages.productsPage.navigateToInventory(config.baseUrl);
+  await this.pages.productsPage.expectDashboardVisible();
+});
+
 When('User adds the first product to the cart', async function () {
-  this.sharedData.firstProdName = await this.pages.productsPage.selectFirstProduct();
-  this.logger.info(`Added product to cart: ${this.sharedData.firstProdName}`);
+  const product = await this.pages.productsPage.selectFirstProduct();
+  this.sharedData.firstProdName = product.name;
+  this.sharedData.firstProdPrice = product.price;
+  this.logger.info(`Added product to cart: ${product.name} (${product.price})`);
 });
 
 When('User proceeds to checkout', async function () {
@@ -15,15 +22,14 @@ When('User proceeds to checkout', async function () {
 When('User add details in the checkout information page and click on Continue', async function () {
   const { firstName: fName, lastName: lName, zipCode: zCode } = sauceDemoData.checkout;
   await this.pages.checkoutInfoPage.addCheckoutInfo(fName, lName, zCode);
-  this.logger.info(`Entered checkout details: ${fName} ${lName}, ${zCode}`);
+  this.logger.info('Entered checkout information details');
   await this.pages.checkoutInfoPage.clickContinue();
 });
 
 Then('User should see the product name and price on the overview page', async function () {
-  const expectedProductName = this.sharedData.firstProdName;
-  const product: string[] = await this.pages.checkoutOverviewPage.getAllProductNames();
-  this.logger.info(`Overview product: ${product[0]} (expected: ${expectedProductName})`);
-  expect(product[0]).toBe(expectedProductName);
+  await this.pages.checkoutOverviewPage.expectProductNames([this.sharedData.firstProdName!]);
+  await this.pages.checkoutOverviewPage.expectProductPrices([this.sharedData.firstProdPrice!]);
+  await this.pages.checkoutOverviewPage.expectSubtotalDisplayed();
 });
 
 When('User completes the order', async function () {
@@ -31,24 +37,20 @@ When('User completes the order', async function () {
 });
 
 Then('User should see the order confirmation message', async function () {
-  const expectedSuccessOrderMsg = sauceDemoData.messages.orderConfirmation;
-  const actualSuccessOrderMsg: string =
-    await this.pages.checkoutCompletePage.getConfirmationHeader();
-  expect(actualSuccessOrderMsg).toBe(expectedSuccessOrderMsg);
+  await this.pages.checkoutCompletePage.expectOrderConfirmation(
+    sauceDemoData.messages.orderConfirmation,
+  );
 });
 
 When('User add {int} product in cart', async function (n: number) {
-  this.sharedData.allProductsName = await this.pages.productsPage.selectMultipleProduct(n);
-  this.logger.info(
-    `Added ${this.sharedData.allProductsName.length} product(s) to cart: ${JSON.stringify(this.sharedData.allProductsName)}`,
-  );
+  const products = await this.pages.productsPage.selectMultipleProducts(n);
+  this.sharedData.allProductsName = products.map((p) => p.name);
+  this.sharedData.allProductsPrice = products.map((p) => p.price);
+  this.logger.info(`Added ${products.length} product(s) to cart: ${JSON.stringify(products)}`);
 });
 
 Then('User should see the multiple product name and price on the overview page', async function () {
-  const expectedProductName = this.sharedData.allProductsName;
-  const product: string[] = await this.pages.checkoutOverviewPage.getAllProductNames();
-  this.logger.info(
-    `Overview products: ${JSON.stringify(product)} (expected: ${JSON.stringify(expectedProductName)})`,
-  );
-  expect(product).toEqual(expectedProductName);
+  await this.pages.checkoutOverviewPage.expectProductNames(this.sharedData.allProductsName!);
+  await this.pages.checkoutOverviewPage.expectProductPrices(this.sharedData.allProductsPrice!);
+  await this.pages.checkoutOverviewPage.expectSubtotalDisplayed();
 });

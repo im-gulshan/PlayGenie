@@ -68,6 +68,12 @@ function isJsonFormat(): boolean {
 /** Filter that suppresses console output for file-only child loggers. */
 const skipWhenNoConsole = winston.format((info) => (info.noConsole ? false : info));
 
+/** Remove internal routing flag before serializing log payloads. */
+const stripInternalFlags = winston.format((info) => {
+  delete info.noConsole;
+  return info;
+});
+
 /** Plain aligned text formatter used for log files and CI console output. */
 function createPlainFormat() {
   return winston.format.printf(({ timestamp, level, message, stack, context }) => {
@@ -85,9 +91,9 @@ function createJsonFormat() {
     winston.format.errors({ stack: true }),
     winston.format((info) => {
       info.pid = process.pid;
-      delete info.noConsole;
       return info;
     })(),
+    stripInternalFlags(),
     winston.format.json(),
   );
 }
@@ -97,6 +103,7 @@ function createFileFormat() {
   return winston.format.combine(
     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
     winston.format.errors({ stack: true }),
+    stripInternalFlags(),
     createPlainFormat(),
   );
 }
@@ -120,22 +127,27 @@ function createConsoleFormat() {
 /**
  * Singleton root Winston logger — created once, shared by all Logger instances.
  * File transports are attached here, so there's only one set of file handles
- * regardless of how many scenarios run in parallel.
+ * per worker process.
+ *
+ * NOTE: Formatters are attached per transport (not on rootLogger) so that
+ * `skipWhenNoConsole()` always runs before `stripInternalFlags()` removes
+ * `info.noConsole` in JSON mode.
  */
 const rootLogger = winston.createLogger({
   level: getLogLevel(),
   levels: customLevels.levels,
-  format: createFileFormat(),
   transports: [
     new winston.transports.Console({ format: createConsoleFormat() }),
     new winston.transports.File({
-      filename: path.join(logsDir, 'error.log'),
+      filename: path.join(logsDir, `error-${process.pid}.log`),
       level: 'error',
+      format: createFileFormat(),
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),
     new winston.transports.File({
-      filename: path.join(logsDir, 'combined.log'),
+      filename: path.join(logsDir, `combined-${process.pid}.log`),
+      format: createFileFormat(),
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),

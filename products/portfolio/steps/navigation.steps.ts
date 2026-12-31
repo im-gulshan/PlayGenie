@@ -1,6 +1,10 @@
 import { expect } from '@playwright/test';
-import { When, Then } from '../support/steps';
+import { Given, When, Then } from '../support/steps';
 import { portfolioData } from '../data';
+
+Given('I note the current page theme', async function () {
+  this.sharedData.initialIsDarkTheme = await this.pages.navigationPage.isDarkTheme();
+});
 
 When('I click the {string} tab in the section navigation', async function (tabName: string) {
   await this.pages.navigationPage.clickTab(tabName);
@@ -26,6 +30,14 @@ Then('the theme toggle button should be visible', async function () {
   await this.pages.navigationPage.expectThemeToggleVisible();
 });
 
+Then('the page theme should change', async function () {
+  await this.pages.navigationPage.expectThemeIsDark(!this.sharedData.initialIsDarkTheme);
+});
+
+Then('the page theme should return to the initial theme', async function () {
+  await this.pages.navigationPage.expectThemeIsDark(Boolean(this.sharedData.initialIsDarkTheme));
+});
+
 Then('the scroll to top button should be visible', async function () {
   await this.pages.navigationPage.expectScrollToTopVisible();
 });
@@ -38,6 +50,5 @@ Then('the tab navigation should contain all expected tabs', async function () {
 });
 
 Then('the brand name {string} should appear in the header', async function (expected: string) {
-  const brand = await this.pages.navigationPage.getBrandName();
-  expect(brand.trim()).toBe(expected);
+  await this.pages.navigationPage.expectBrandName(expected);
 });

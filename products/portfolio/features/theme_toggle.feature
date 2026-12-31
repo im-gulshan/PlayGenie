@@ -13,10 +13,12 @@ Feature: Portfolio Theme Toggle
     Then the theme toggle button should be visible
 
   Scenario: Clicking theme toggle switches the mode
+    Given I note the current page theme
     When I click the theme toggle button
-    Then the theme toggle button should be visible
+    Then the page theme should change
 
   Scenario: Theme can be toggled back
+    Given I note the current page theme
     When I click the theme toggle button
     And I click the theme toggle button
-    Then the theme toggle button should be visible
+    Then the page theme should return to the initial theme

@@ -1,12 +1,12 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
 export class LoginPage extends BasePage {
-  readonly usernameInput: Locator;
-  readonly passwordInput: Locator;
-  readonly loginButton: Locator;
-  readonly errorMessage: Locator;
+  private readonly usernameInput: Locator;
+  private readonly passwordInput: Locator;
+  private readonly loginButton: Locator;
+  private readonly errorMessage: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
@@ -24,15 +24,13 @@ export class LoginPage extends BasePage {
 
   async login(username: string, password: string): Promise<void> {
     await this.fillAndVerify(this.usernameInput, username);
-    await this.fillAndVerify(this.passwordInput, password);
+    await this.fillSecret(this.passwordInput, password);
     await this.safeClick(this.loginButton);
   }
 
-  async getErrorMessage(): Promise<string> {
-    return this.getText(this.errorMessage);
-  }
-
-  async waitForErrorMessage(): Promise<void> {
-    await this.waitForVisible(this.errorMessage, 5000);
+  async expectErrorMessage(expectedMessage: string): Promise<void> {
+    await expect(this.errorMessage, 'Login error message should match expected text').toHaveText(
+      expectedMessage,
+    );
   }
 }

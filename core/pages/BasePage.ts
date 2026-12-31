@@ -61,7 +61,10 @@ export abstract class BasePage {
     await this.page.waitForLoadState('domcontentloaded');
   }
 
-  /** Wait until there are no pending network requests for 500ms. */
+  /**
+   * Wait until there are no pending network requests for 500ms.
+   * @deprecated Avoid `networkidle` in Playwright tests — prefer web-first assertions on visible UI state.
+   */
   async waitForNetworkIdle(): Promise<void> {
     await this.page.waitForLoadState('networkidle');
   }
@@ -79,14 +82,13 @@ export abstract class BasePage {
   // ─── Click Helpers ──────────────────────────────────────────────────────────
 
   /**
-   * Scroll an element into view, wait for it to be visible, then click.
-   * Handles off-screen elements that Playwright's default click may miss.
+   * Click an element with action timing logs.
+   * Relies on Playwright's built-in auto-scrolling and actionability waits.
    */
   async safeClick(locator: Locator, options?: { timeout?: number }): Promise<void> {
     const desc = locator.toString();
     const start = Date.now();
     try {
-      await locator.scrollIntoViewIfNeeded();
       await locator.click(options);
       this.logger.debug(`safeClick (${Date.now() - start}ms) → ${desc}`);
     } catch (err) {
@@ -96,8 +98,8 @@ export abstract class BasePage {
   }
 
   /**
-   * Click an element and wait for navigation to settle.
-   * Useful for links and buttons that trigger page transitions.
+   * Click an element that triggers a full document navigation and wait for it cleanly.
+   * Registers the load waiter before clicking to avoid resolving against the previous page.
    */
   async clickAndWait(
     locator: Locator,
@@ -106,8 +108,14 @@ export abstract class BasePage {
     const desc = locator.toString();
     const start = Date.now();
     try {
-      await locator.click();
-      await this.page.waitForLoadState(waitState);
+      if (waitState === 'networkidle') {
+        await locator.click();
+        await this.page.waitForLoadState('networkidle');
+      } else if (waitState === 'load') {
+        await Promise.all([this.page.waitForEvent('load'), locator.click()]);
+      } else {
+        await Promise.all([this.page.waitForEvent('domcontentloaded'), locator.click()]);
+      }
       this.logger.debug(`clickAndWait (${Date.now() - start}ms) → ${desc}`);
     } catch (err) {
       this.logger.debug(`clickAndWait failed (${Date.now() - start}ms) → ${desc}`);
@@ -118,19 +126,34 @@ export abstract class BasePage {
   // ─── Input Helpers ──────────────────────────────────────────────────────────
 
   /**
-   * Clear an input field, fill it with a value, and verify it was set correctly.
-   * Prevents stale-value bugs from partial fills or autofill interference.
+   * Fill an input field and verify its value with Playwright's auto-retrying assertion.
+   * Note: `locator.fill()` already clears the existing value before typing.
    */
   async fillAndVerify(locator: Locator, value: string): Promise<void> {
     const desc = locator.toString();
     const start = Date.now();
     try {
-      await locator.clear();
       await locator.fill(value);
       await expect(locator).toHaveValue(value);
       this.logger.debug(`fillAndVerify (${Date.now() - start}ms) → ${desc}`);
     } catch (err) {
       this.logger.debug(`fillAndVerify failed (${Date.now() - start}ms) → ${desc}`);
+      throw err;
+    }
+  }
+
+  /**
+   * Fill a sensitive input (e.g., password, token, API key) without asserting
+   * its plaintext value back, preventing secret exposure in assertion diffs and logs.
+   */
+  async fillSecret(locator: Locator, value: string): Promise<void> {
+    const desc = locator.toString();
+    const start = Date.now();
+    try {
+      await locator.fill(value);
+      this.logger.debug(`fillSecret (${Date.now() - start}ms) → ${desc}`);
+    } catch (err) {
+      this.logger.debug(`fillSecret failed (${Date.now() - start}ms) → ${desc}`);
       throw err;
     }
   }
@@ -175,14 +198,10 @@ export abstract class BasePage {
 
   /**
    * Non-throwing boolean check for element visibility.
-   * Returns `true` if visible, `false` otherwise — never throws.
+   * Lets real errors (e.g., closed page, strict mode violation) surface instead of hiding them.
    */
   async isVisible(locator: Locator): Promise<boolean> {
-    try {
-      return await locator.isVisible();
-    } catch {
-      return false;
-    }
+    return locator.isVisible();
   }
 
   // ─── Scroll ─────────────────────────────────────────────────────────────────

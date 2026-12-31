@@ -16,8 +16,7 @@ Then('the Innovations section should be visible', async function () {
 });
 
 Then('the Innovations section heading should be {string}', async function (expected: string) {
-  const heading = await this.pages.innovationsPage.getSectionHeading();
-  expect(heading.trim()).toBe(expected);
+  await this.pages.innovationsPage.expectSectionHeading(expected);
 });
 
 Then('the innovations section should show at least {int} items', async function (minCount: number) {

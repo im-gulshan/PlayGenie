@@ -123,8 +123,11 @@ directories manually.
 | `BASE_URL` | `saucedemo.config.ts` | Overrides SauceDemo base URL |
 | `SAUCE_USERNAME` | `saucedemo/auth/setup.ts` | SauceDemo login username |
 | `SAUCE_PASSWORD` | `saucedemo/auth/setup.ts` | SauceDemo login password (from `.env`) |
-| `RECORD_VIDEO` | `global.config.ts` | `true` to record video per scenario |
+| `RECORD_VIDEO` | `global.config.ts` | `true` to record video per scenario (deleted on pass, path attached on fail) |
 | `TRACE` | `global.config.ts` | `on` / `off` / `retain-on-failure` |
+| `SCREENSHOT` | `global.config.ts` | `on` / `off` / `only-on-failure` |
+| `REPORT_TZ` | `generate-report.ts` | Timezone for HTML report execution timestamp (default: `UTC`) |
+| `AUTH_STATE_TTL_MS` | `saucedemo/auth/setup.ts` | Auth state reuse TTL in ms (default: `3600000` / 1 hour) |
 | `LOG_LEVEL` | `core/utils/logger.ts` | Winston log level: `error`/`warn`/`info`/`http`/`debug` (default: `info`) |
 | `LOG_FORMAT` | `core/utils/logger.ts` | Set to `json` for structured JSON logs (default: aligned text) |
 

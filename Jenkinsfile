@@ -1,3 +1,18 @@
+def runCmd(String command) {
+    if (isUnix()) {
+        sh command
+    } else {
+        bat command
+    }
+}
+
+def getBrowserCacheEnv() {
+    if (isUnix()) {
+        return []
+    }
+    return ['PLAYWRIGHT_BROWSERS_PATH=C:\\ProgramData\\playwright-browsers']
+}
+
 pipeline {
     agent any
 
@@ -8,8 +23,8 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'PRODUCT', choices: ['saucedemo'], description: 'Select the product to execute')
-        choice(name: 'TEST_ENV', choices: ['qa', 'uat', 'dev'], description: 'Target environment')
+        choice(name: 'PRODUCT', choices: ['saucedemo', 'portfolio'], description: 'Select the product to execute')
+        choice(name: 'TEST_ENV', choices: ['qa'], description: 'Target environment')
         choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit'], description: 'Browser to run tests on')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run in headless mode')
         string(name: 'TAGS', defaultValue: '', description: 'Cucumber tags to execute (e.g. @smoke, leave empty for all)')
@@ -19,22 +34,27 @@ pipeline {
 
     environment {
         // Map Jenkins parameters directly to the environment variables our framework expects
+        CI           = 'true'
         TEST_ENV     = "${params.TEST_ENV}"
         BROWSER      = "${params.BROWSER}"
         HEADLESS     = "${params.HEADLESS}"
         RECORD_VIDEO = "${params.RECORD_VIDEO}"
-
-        // Persistent browser cache outside the workspace.
-        // Browsers survive npm ci (which wipes node_modules/) and are reused across builds.
-        // playwright install skips the download if the browser version already exists here.
-        PLAYWRIGHT_BROWSERS_PATH = 'C:\\ProgramData\\playwright-browsers'
-
-        // SauceDemo credentials — stored as Jenkins Secret Text credentials
-        // Add these in: Manage Jenkins -> Credentials -> Global -> Add Credentials (Secret text)
-        SAUCE_PASSWORD = credentials('sauce-password')
     }
 
     stages {
+        stage('Validate Parameters') {
+            steps {
+                script {
+                    if (!(params.PARALLEL_WORKERS ==~ /^[1-9][0-9]*$/)) {
+                        error("Invalid PARALLEL_WORKERS value: '${params.PARALLEL_WORKERS}'. Expected a positive integer.")
+                    }
+                    if (params.TAGS && !(params.TAGS ==~ /^[a-zA-Z0-9_@() \t-]+$/)) {
+                        error("Invalid TAGS expression: '${params.TAGS}'. Only letters, digits, _, -, @, parentheses, and spaces are allowed.")
+                    }
+                }
+            }
+        }
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -43,27 +63,40 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                // Install node modules and Playwright browsers with system dependencies
-                bat 'npm ci --legacy-peer-deps'
-                // Install only the browser selected for this build — skips download if already cached.
-                bat "npx playwright install --with-deps ${params.BROWSER}"
+                script {
+                    runCmd('npm ci')
+                    withEnv(getBrowserCacheEnv()) {
+                        runCmd("npx playwright install --with-deps ${params.BROWSER}")
+                    }
+                }
             }
         }
 
-        stage('Lint') {
+        stage('Typecheck & Lint') {
             steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    bat 'npm run lint'
+                script {
+                    runCmd('npx tsc --noEmit')
+                    runCmd('npm run lint')
                 }
             }
         }
 
         stage('Generate Auth State') {
+            when {
+                expression { fileExists("products/${params.PRODUCT}/auth/setup.ts") }
+            }
             steps {
                 script {
-                    // Generate auth storage state to skip repetitive UI logins
-                    catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                        bat "npm run auth:${params.PRODUCT}"
+                    if (params.PRODUCT == 'saucedemo') {
+                        withCredentials([string(credentialsId: 'sauce-password', variable: 'SAUCE_PASSWORD')]) {
+                            withEnv(getBrowserCacheEnv()) {
+                                runCmd("npm run auth:${params.PRODUCT}")
+                            }
+                        }
+                    } else {
+                        withEnv(getBrowserCacheEnv()) {
+                            runCmd("npm run auth:${params.PRODUCT}")
+                        }
                     }
                 }
             }
@@ -72,16 +105,29 @@ pipeline {
         stage('Execute UI Tests') {
             steps {
                 script {
-                    // Bug #4 fix: call npx cucumber-js directly to bypass npm's argument
-                    // interception on Windows. Using `npm run -- --parallel` causes npm to
-                    // consume --parallel as its own config flag before passing args to cucumber.
+                    // Remove stale JSON reports so previous runs never mix into this report
+                    runCmd('node -e "const fs=require(\'fs\'),p=\'reports\';if(fs.existsSync(p))for(const f of fs.readdirSync(p))if(f.endsWith(\'-report.json\'))fs.unlinkSync(p+\'/\'+f);"')
+
                     def tagArg      = params.TAGS ? "--tags \"${params.TAGS}\"" : ""
                     def cucumberCmd = "npx cucumber-js -p ${params.PRODUCT} --parallel ${params.PARALLEL_WORKERS} ${tagArg}".trim()
 
-                    // catchError ensures we continue to reporting/archiving even if tests fail
-                    catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                        echo "Executing: ${cucumberCmd}"
-                        bat cucumberCmd
+                    def executeTests = {
+                        withEnv(getBrowserCacheEnv()) {
+                            // catchError marks the build FAILURE on test errors while still allowing
+                            // report generation and artifact publishing stages to run.
+                            catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                                echo "Executing: ${cucumberCmd}"
+                                runCmd(cucumberCmd)
+                            }
+                        }
+                    }
+
+                    if (params.PRODUCT == 'saucedemo') {
+                        withCredentials([string(credentialsId: 'sauce-password', variable: 'SAUCE_PASSWORD')]) {
+                            executeTests()
+                        }
+                    } else {
+                        executeTests()
                     }
                 }
             }
@@ -89,9 +135,10 @@ pipeline {
 
         stage('Generate HTML Report') {
             steps {
-                // catchError so a missing JSON report does not block Publish Reports
-                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
-                    bat 'npm run report'
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'UNSTABLE') {
+                        runCmd('npm run report')
+                    }
                 }
             }
         }
@@ -99,10 +146,10 @@ pipeline {
         stage('Publish Reports') {
             steps {
                 // archiveArtifacts and publishHTML are workspace steps — they must live
-                // inside a stage, not in post{}. Declarative Pipeline post{} runs outside
-                // the workspace context and does not support file-system steps.
+                // inside a stage, not in post{}.
                 archiveArtifacts artifacts: 'reports/html-report/**/*', allowEmptyArchive: true
                 archiveArtifacts artifacts: 'reports/artifacts/**/*',   allowEmptyArchive: true
+                archiveArtifacts artifacts: 'logs/**/*',                allowEmptyArchive: true
 
                 // Requires HTML Publisher plugin.
                 publishHTML([
@@ -115,7 +162,7 @@ pipeline {
                 ])
 
                 // Requires Cucumber Reports plugin. Provides historical trend graphs.
-                cucumber buildStatus: 'UNSTABLE',
+                cucumber buildStatus: 'FAILURE',
                          customCssFiles: '',
                          customJsFiles: '',
                          failedFeaturesNumber: 0,
@@ -136,7 +183,7 @@ pipeline {
                 def status = currentBuild.currentResult
                 def emoji = status == 'SUCCESS' ? '✅' : '❌'
                 def msg = "${emoji} PlayGenie Execution [${params.PRODUCT} - ${params.TEST_ENV}]: ${status}\\nReport: ${env.BUILD_URL}cucumber-html-reports/overview-features.html"
-                
+
                 // Example Slack Notification (Requires Slack Notification Plugin)
                 // slackSend(channel: '#qa-automation', message: msg, color: status == 'SUCCESS' ? 'good' : 'danger')
 
@@ -146,7 +193,7 @@ pipeline {
                 //     body: msg,
                 //     to: 'qa-team@example.com'
                 // )
-                
+
                 echo "Notification that would be sent: ${msg}"
             }
         }

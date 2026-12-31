@@ -13,15 +13,17 @@ import { Logger } from '@core/utils/logger';
  * clickTab() to switch between sections via the sticky tab bar.
  */
 export class NavigationPage extends BasePage {
-  readonly headerNav: Locator;
-  readonly stickyTabBar: Locator;
-  readonly themeToggleButton: Locator;
-  readonly scrollToTopButton: Locator;
-  readonly brandHeading: Locator;
+  private readonly htmlRoot: Locator;
+  private readonly headerNav: Locator;
+  private readonly stickyTabBar: Locator;
+  private readonly themeToggleButton: Locator;
+  private readonly scrollToTopButton: Locator;
+  private readonly brandHeading: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
+    this.htmlRoot = page.locator('html');
     this.headerNav = page.locator('header nav');
     this.stickyTabBar = page.locator('#sections-container');
     this.themeToggleButton = page.getByRole('button', { name: 'Toggle theme' });
@@ -77,6 +79,27 @@ export class NavigationPage extends BasePage {
 
   async getBrandName(): Promise<string> {
     return this.getText(this.brandHeading);
+  }
+
+  async isDarkTheme(): Promise<boolean> {
+    const className = (await this.htmlRoot.getAttribute('class')) ?? '';
+    return className.split(/\s+/).includes('dark');
+  }
+
+  async expectThemeIsDark(expectedDark: boolean): Promise<void> {
+    if (expectedDark) {
+      await expect(this.htmlRoot, 'Expected dark theme class on <html>').toHaveClass(/\bdark\b/);
+    } else {
+      await expect(this.htmlRoot, 'Expected dark theme class removed from <html>').not.toHaveClass(
+        /\bdark\b/,
+      );
+    }
+  }
+
+  async expectBrandName(expected: string): Promise<void> {
+    await expect(this.brandHeading, `Header brand name should be "${expected}"`).toHaveText(
+      expected,
+    );
   }
 
   async getTabNames(): Promise<string[]> {

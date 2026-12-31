@@ -9,27 +9,27 @@ import { Logger } from '@core/utils/logger';
  * Each item has a title and a description revealed on expansion.
  */
 export class InnovationsPage extends BasePage {
-  readonly innovationsSection: Locator;
-  readonly sectionHeading: Locator;
-  readonly sectionSubtitle: Locator;
-  readonly accordionItems: Locator;
-  readonly accordionCards: Locator;
+  private readonly innovationsSection: Locator;
+  private readonly sectionHeading: Locator;
+  private readonly accordionItems: Locator;
+  private readonly accordionCards: Locator;
 
   constructor(page: Page, logger?: Logger) {
     super(page, logger);
 
     this.innovationsSection = page.locator('#innovations');
-    this.sectionHeading = page.locator('#innovations h2');
-    this.sectionSubtitle = page.locator('#innovations p').first();
-    // Each accordion item is a clickable container
-    this.accordionItems = page.locator(
-      "//span[contains(@class, 'text-sm sm:text-base leading-snug')]",
+    this.sectionHeading = this.innovationsSection.locator('h2');
+    // Scoped to #innovations so the selector cannot accidentally match other sections
+    this.accordionItems = this.innovationsSection.locator(
+      "xpath=.//span[contains(@class, 'text-sm sm:text-base leading-snug')]",
     );
-    this.accordionCards = page.locator('#innovations div.rounded-xl.border.overflow-hidden');
+    this.accordionCards = this.innovationsSection.locator('div.rounded-xl.border.overflow-hidden');
   }
 
-  async getSectionHeading(): Promise<string> {
-    return this.getText(this.sectionHeading);
+  async expectSectionHeading(expected: string): Promise<void> {
+    await expect(this.sectionHeading, `Innovations heading should be "${expected}"`).toHaveText(
+      expected,
+    );
   }
 
   async getItemCount(): Promise<number> {

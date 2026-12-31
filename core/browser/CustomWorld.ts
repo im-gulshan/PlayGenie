@@ -9,8 +9,9 @@ import { Logger } from '@core/utils/logger';
  * PageManager via product-level Before hooks (e.g., products/saucedemo/support/hooks.ts).
  *
  * The `pages` property is typed as `unknown` at the core level.
- * Products override this with a strongly-typed PageManager via module augmentation
- * in their `support/types.ts` file.
+ * Products narrow `pages` and `sharedData` to strongly-typed interfaces via
+ * `Omit<CustomWorld, 'sharedData'>` in `support/types.ts` paired with
+ * `createTypedSteps<ProductWorld>()` in `support/steps.ts`.
  */
 declare module '@cucumber/cucumber' {
   interface IWorld {

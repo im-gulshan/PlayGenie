@@ -2,8 +2,10 @@ module.exports = {
   portfolio: {
     parallel: 2,
     requireModule: ['tsx/cjs'],
+    worldParameters: { product: 'portfolio' },
 
-    // Retry failed scenarios once before marking them as failed
+    // Keep retries disabled by default so flaky tests surface immediately.
+    // To triage a known flaky test, add retryTagFilter: '@flaky' with retry: 1.
     retry: 0,
 
     // 1. Where are the feature files?
@@ -23,11 +25,11 @@ module.exports = {
   saucedemo: {
     parallel: 3,
     requireModule: ['tsx/cjs'],
+    worldParameters: { product: 'saucedemo' },
 
-    // Retry failed scenarios once before marking them as failed
+    // Keep retries disabled by default so flaky tests surface immediately.
+    // To triage a known flaky test, add retryTagFilter: '@flaky' with retry: 1.
     retry: 0,
-    // Uncomment to only retry scenarios tagged @flaky:
-    // retryTagFilter: '@flaky',
 
     // 1. Where are the feature files?
     paths: ['products/saucedemo/features/**/*.feature'],

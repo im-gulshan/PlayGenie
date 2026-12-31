@@ -11,8 +11,7 @@ Then('the Projects section should be visible', async function () {
 });
 
 Then('the Projects section heading should be {string}', async function (expected: string) {
-  const heading = await this.pages.projectsPage.getSectionHeading();
-  expect(heading.trim()).toBe(expected);
+  await this.pages.projectsPage.expectSectionHeading(expected);
 });
 
 Then('the projects section should display at least one project card', async function () {
@@ -21,12 +20,9 @@ Then('the projects section should display at least one project card', async func
 });
 
 Then('each project card should have a GitHub link', async function () {
-  const cardCount = await this.pages.projectsPage.getProjectCardCount();
-  const linkCount = await this.pages.projectsPage.getGitHubLinkCount();
-  expect(linkCount).toBe(cardCount);
+  await this.pages.projectsPage.expectEachCardHasGitHubLink();
 });
 
 Then('the first project should have a GitHub link pointing to github.com', async function () {
-  const href = await this.pages.projectsPage.getProjectGitHubHref(0);
-  expect(href).toContain('github.com');
+  await this.pages.projectsPage.expectFirstGitHubLinkContains('github.com');
 });

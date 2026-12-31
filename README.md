@@ -101,15 +101,15 @@ Create a `.feature` file in your product's `features/` directory.
 
 ### 2. Adding a Page Object
 Create a class in your product's `pages/` directory extending `BasePage`.
-**Rule:** Encapsulate all locators and UI interactions here. Keep the architecture flat and simple (Pure POM). Do not expose Locators to Step Definitions. Instead, return booleans, strings, or numbers from your Page Objects for assertions.
+**Rule:** Keep all locators `private readonly` inside the Page Object and never expose them to Step Definitions. Expose action methods and web-first `expect*` assertion methods (e.g., `expectDashboardVisible()`, `expectErrorMessage(msg)`) so Playwright auto-retries assertions while keeping strict encapsulation.
 
 ### 3. Creating Step Definitions
 Create a `.steps.ts` file in your product's `steps/` directory.
-**Rule:** Step definitions must NEVER interact with DOM locators directly (e.g., no `expect(page.locator).toBeVisible()`). Instead, ask the Page Object for data or state (e.g., `await this.pages.loginPage.isDashboardVisible()`) and assert on the returned data. This guarantees strict encapsulation.
+**Rule:** Step definitions must NEVER interact with DOM locators directly (e.g., no `expect(page.locator).toBeVisible()`). Call Page Object action and `expect*` methods instead.
 **State:** You can share data between steps safely using the strongly-typed `this.sharedData` object which resets per scenario.
 
 ### 4. Test Data
-Store test data fixtures in your product's `data/` directory using typed TypeScript objects. Use the environment resolver pattern (`qa.data.ts`, `uat.data.ts`, `common.data.ts`, and `index.ts`) so data dynamically adapts based on `TEST_ENV`. The exports are strongly typed via `typeof` casting in `index.ts` so developers get IDE autocomplete for all environments.
+Store test data fixtures in your product's `data/` directory using typed TypeScript objects. Each `data/index.ts` exports a strongly-typed static map keyed by `TEST_ENV` (failing fast if an unconfigured environment is requested).
 
 ### 5. Data-Driven Testing
 When testing multiple input combinations (e.g., testing various user roles or validation messages), use Cucumber's `Scenario Outline` with an `Examples` table in your `.feature` file.
@@ -178,7 +178,7 @@ The pipeline includes:
 1. **HTML Report:** After execution, run `npm run report`. This auto-discovers all product JSON reports and generates a rich HTML dashboard in `reports/html-report/`.
 2. **Screenshots:** If a scenario fails, a screenshot is automatically taken and attached directly to the report.
 3. **Playwright Traces:** By default, a Trace ZIP is saved to `reports/artifacts/` on failure. You can view this trace by uploading it to [trace.playwright.dev](https://trace.playwright.dev) to time-travel through the DOM state of the failure.
-4. **Logs:** Winston logs are written to `logs/error.log` (errors only) and `logs/combined.log` (all levels).
+4. **Logs:** Per-worker Winston logs are written to `logs/error-<pid>.log` (errors only) and `logs/combined-<pid>.log` (all levels) to avoid multi-process rotation races.
 
 ---
 
@@ -204,6 +204,8 @@ No manual prompt is needed. Reference files are in `.agents/skills/playgenie-fra
 ---
 
 ## 🛡️ Code Quality
-- **ESLint 9 + Prettier** enforce consistent code style.
+- **ESLint 9 + Prettier** enforce code style, `no-console`, strict product isolation, and step-file import rules.
 - **Husky + lint-staged** run lint and format checks on every `git commit`.
-- **TypeScript strict mode** catches type errors at compile time (using TS 6 side-by-side with 7 to maintain linter compatibility).
+- **TypeScript ~5.7 strict mode** (`noImplicitOverride`, `noUncheckedIndexedAccess`) checks `core/`, `config/`, `products/`, and `scripts/` via `npm run typecheck`.
+- **Zero-dependency unit tests** run via `npm run test:unit` (`node --import tsx --test`).
+- **GitHub Actions CI** runs `typecheck`, `lint`, `format:check`, `test:unit`, and a Docker build smoke test on PRs and pushes to `main`.
