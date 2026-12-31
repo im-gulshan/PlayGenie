@@ -207,5 +207,3 @@ No manual prompt is needed. Reference files are in `.agents/skills/playgenie-fra
 - **ESLint 9 + Prettier** enforce code style, `no-console`, strict product isolation, and step-file import rules.
 - **Husky + lint-staged** run lint and format checks on every `git commit`.
 - **TypeScript ~5.7 strict mode** (`noImplicitOverride`, `noUncheckedIndexedAccess`) checks `core/`, `config/`, `products/`, and `scripts/` via `npm run typecheck`.
-- **Zero-dependency unit tests** run via `npm run test:unit` (`node --import tsx --test`).
-- **GitHub Actions CI** runs `typecheck`, `lint`, `format:check`, `test:unit`, and a Docker build smoke test on PRs and pushes to `main`.
