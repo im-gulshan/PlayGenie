@@ -1,10 +1,9 @@
-﻿import { createProductConfig, ProductConfigBase, EnvironmentConfig } from '@config/global.config';
+import { createProductConfig, ProductConfigBase } from '@config/global.config';
 
 /**
  * Portfolio product configuration.
  *
- * Merges: global config <- environment config <- product overrides.
- * The environment config is loaded dynamically based on TEST_ENV.
+ * Switch target with TEST_ENV=local | qa | prod (or override URL via PORTFOLIO_URL).
  */
 
 /** Extend ProductConfigBase with any Portfolio-specific config fields */
@@ -13,14 +12,27 @@ export interface PortfolioConfig extends ProductConfigBase {
   // Add product-specific fields here as Portfolio grows
 }
 
-const envName = process.env.TEST_ENV || 'qa';
+const envBaseUrls: Record<string, string> = {
+  local: 'http://localhost:3000/',
+  qa: 'https://gulshan-sdet.in/',
+  prod: 'https://gulshan-sdet.in/',
+};
 
-// Dynamic require to load the correct env config at runtime
-const envConfig: EnvironmentConfig = require(`../../../config/env/${envName}`).default;
+const envName = (process.env.TEST_ENV || 'qa').toLowerCase();
+const defaultBaseUrl = envBaseUrls[envName];
 
-const portfolioConfig = createProductConfig<PortfolioConfig>(envConfig, {
-  productName: 'Portfolio',
-  baseUrl: process.env.PORTFOLIO_URL || 'https://gulshan-sdet.in/',
-});
+if (!defaultBaseUrl) {
+  throw new Error(
+    `Unsupported TEST_ENV="${envName}" for Portfolio. Available: ${Object.keys(envBaseUrls).join(', ')}`,
+  );
+}
+
+const portfolioConfig = createProductConfig<PortfolioConfig>(
+  { envName },
+  {
+    productName: 'Portfolio',
+    baseUrl: process.env.PORTFOLIO_URL || defaultBaseUrl,
+  },
+);
 
 export default portfolioConfig;

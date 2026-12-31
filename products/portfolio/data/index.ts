@@ -3,7 +3,9 @@ import qaData from './qa.data';
 export type PortfolioData = typeof qaData;
 
 const envDataMap: Record<string, PortfolioData> = {
+  local: qaData,
   qa: qaData,
+  prod: qaData,
 };
 
 const envName = (process.env.TEST_ENV || 'qa').toLowerCase();
