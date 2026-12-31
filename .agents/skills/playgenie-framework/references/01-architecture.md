@@ -122,5 +122,5 @@ import config from '@config/global.config';
 | `tsx` instead of `tsc` compile step | Faster dev loop; no `dist/` folder to manage |
 | One `Browser`, many `BrowserContext`s | Avoids expensive browser launch per scenario while keeping full isolation |
 | `pages: unknown` in core `CustomWorld` | Core stays product-agnostic; each product narrows the type via `support/types.ts` |
-| Typed `Given`/`When`/`Then` wrappers in `support/steps.ts` | Gives full `this` type inference in step files without casting |
+| `createTypedSteps<TWorld>()` factory in `core/browser/steps.ts` | Shared typed `Given`/`When`/`Then` wrappers across products with zero boilerplate duplication |
 | `createProductConfig<T>()` factory | One merge function handles all config layering; new products get type safety for free |

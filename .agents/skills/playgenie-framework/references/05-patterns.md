@@ -14,20 +14,24 @@ invent alternatives.
 
 1. Create `products/<name>/pages/<PageName>.ts`:
 ```typescript
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from '@core/pages/BasePage';
 import { Logger } from '@core/utils/logger';
 
 export class MyNewPage extends BasePage {
-  readonly someElement: Locator;
+  private readonly someElement: Locator;
 
-  constructor(page: Page, logger: Logger) {
+  constructor(page: Page, logger?: Logger) {
     super(page, logger);
     this.someElement = page.locator('[data-testid="element"]');
   }
 
   async doSomething(): Promise<void> {
     await this.safeClick(this.someElement);
+  }
+
+  async expectElementText(expected: string): Promise<void> {
+    await expect(this.someElement).toHaveText(expected);
   }
 }
 ```
@@ -50,9 +54,9 @@ export class PageManager {
 
 **Rules:**
 - MUST extend `BasePage`
-- Constructor MUST accept `(page: Page, logger: Logger)` and call `super(page, logger)`
-- Use `BasePage` methods (`safeClick`, `fillAndVerify`, `getText`, etc.) — read the source file for the current list
-- Locators are defined as `readonly` class properties in the constructor
+- Constructor MUST accept `(page: Page, logger?: Logger)` and call `super(page, logger)`
+- Use `BasePage` methods (`safeClick`, `fillAndVerify`, `fillSecret`, `getText`, etc.) — read the source file for the current list
+- Locators are `private readonly` class properties — expose PO-owned web-first `expect*` methods instead of raw locators
 
 ---
 
@@ -79,7 +83,6 @@ Feature: My New Feature
 2. Create the step file `products/<name>/steps/<area>.steps.ts`:
 ```typescript
 import { Given, When, Then } from '../support/steps';  // ← ALWAYS from here
-import { expect } from '@playwright/test';
 
 Given('some precondition', async function () {
   // this.pages, this.logger, this.sharedData are all available
@@ -91,8 +94,7 @@ When('I do something', async function () {
 });
 
 Then('I should see something', async function () {
-  const text = await this.pages.myNewPage.getText(this.pages.myNewPage.someElement);
-  expect(text).toBe('Expected Value');
+  await this.pages.myNewPage.expectElementText('Expected Value');
 });
 ```
 
@@ -160,26 +162,37 @@ export interface MyProductWorld extends Omit<CustomWorld, 'sharedData'> {
 
 **Pattern in `support/steps.ts`:**
 ```typescript
-import { Given as CucumberGiven, /* ... */ } from '@cucumber/cucumber';
+import { createTypedSteps } from '@core/browser/steps';
 import { MyProductWorld } from './types';
 
-// Typed wrappers — step callbacks receive `this: MyProductWorld`
-export const Given: TypedStepFn = (...args: any[]) => (CucumberGiven as any)(...args);
-// (same for When, Then)
+export const { Given, When, Then } = createTypedSteps<MyProductWorld>();
 ```
 
 ---
 
-## Pattern 5: Data Layer (Env-Keyed Resolver)
+## Pattern 5: Data Layer (Typed Static Env Map)
 
-**Why it exists:** Different environments (qa, uat, staging) may have different
-base data. The resolver picks the right file automatically from `TEST_ENV`.
+**Why it exists:** Different environments (`qa`, `uat`, `staging`) may have different
+test data. A typed static map selects the right object from `TEST_ENV` and fails fast
+if an unconfigured environment is requested.
 
 **Pattern in `data/index.ts`:**
 ```typescript
-const envName = process.env.TEST_ENV || 'qa';
-export const portfolioData = require(`./${envName}.data`).default;
-// OR for saucedemo: export const data = require(`./${envName}.data`).default;
+import qaData from './qa.data';
+
+export type MyProductData = typeof qaData;
+
+const envDataMap: Record<string, MyProductData> = {
+  qa: qaData,
+};
+
+const envName = (process.env.TEST_ENV || 'qa').toLowerCase();
+const selectedData = envDataMap[envName];
+if (!selectedData) {
+  throw new Error(`No data configured for TEST_ENV="${envName}"`);
+}
+
+export const myProductData: MyProductData = selectedData;
 ```
 
 **Usage in step files:**
@@ -227,16 +240,18 @@ in via UI in every scenario.
 **Auth setup script (`auth/setup.ts`):**
 ```typescript
 import { StorageManager } from '@core/auth/storage-manager';
+import { Logger } from '@core/utils/logger';
 
-// Idempotent: only generates if not already present
-if (StorageManager.hasStorageState('ProductName', env, persona)) {
-  console.log('Auth state already exists. Skipping.');
-  return;
-}
+const logger = new Logger('ProductAuth');
 
-// Perform UI login, then:
-const statePath = StorageManager.getStoragePath('ProductName', env, persona);
+// Skip if fresh state already exists (unless --force is passed)
+const statePath = StorageManager.getStoragePath('productname', env, persona);
+// ... check TTL ...
+
+// Perform UI login with fillSecret() for passwords, then:
+StorageManager.ensureStateDir();
 await context.storageState({ path: statePath });
+logger.info(`Auth state saved to ${statePath}`);
 ```
 
 **How it works in tests:** The core `Before` hook in `core/browser/hooks.ts`

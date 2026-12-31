@@ -16,7 +16,7 @@ applications (called **products**) from a single codebase, with strict isolation
 between them.
 
 **Framework name in package.json:** `playgenie`
-**Location:** `d:\GoogleAntiGravity\Playwright-Framework\`
+**Location:** `d:\LearnPlaywright\PlayGenie\`
 **Products:** 2 → `portfolio`, `saucedemo`
 
 ---

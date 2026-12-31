@@ -75,9 +75,9 @@ is a hard dependency — never change it.
 
 **What the core hooks do (summary):**
 - `BeforeAll` — Logs a `RUN START` banner and launches the configured browser once per worker
-- `Before` — Initializes correlation ID (`id8 | scenario name`), logs `START Scenario`, creates an isolated `BrowserContext` + `Page` + `APIRequestContext`, injects storageState if available, starts tracing
+- `Before` — Initializes correlation ID (`id8 || scenarioName`), logs `START Scenario`, creates an isolated `BrowserContext` + `Page` + `APIRequestContext`, attaches console/pageerror listeners for failure diagnostics, strictly matches `{product}_{env}_{persona}.json` storageState (skipped for `@login`/`@no-auth`), starts tracing
 - `AfterStep` — Logs failed steps at `error` (capturing `failedStepText` for the scenario summary) and passing steps at `debug` with duration
-- `After` — On failure: saves trace + screenshot, attaches URL/trace, logs sanitized error summary (`FAIL`, duration, failed step, URL, trace path). On pass: logs status + duration. Always: closes page, context, and request
+- `After` — On non-`PASSED`/`SKIPPED`: attaches URL, browser error diagnostics, trace (`trace-<id>-<timestamp>.zip`), and screenshot (respecting `config.screenshot`), logs sanitized error summary. On pass: logs status + duration and deletes video when recording. Always closes page, context, video handling, and request in independent `try/catch` blocks
 - `AfterAll` — Closes the global browser with a 5-second timeout guard and logs `RUN END`
 
 > ⚠️ **Agent rule:** Read [`core/browser/hooks.ts`](../core/browser/hooks.ts)
@@ -98,13 +98,15 @@ instance holds all file handles, avoiding duplicate writes), and CI-aware
 running in Jenkins or other CI systems).
 
 **Stable facts about the logger:**
-- Log files are always written to `logs/error.log` (errors only) and
-  `logs/combined.log` (all enabled levels), append-only with 5 MB × 5 rotation
-  (parallel-safe — never truncate inside worker `BeforeAll`)
+- Log files are written per worker PID to `logs/error-<pid>.log` (errors only) and
+  `logs/combined-<pid>.log` (all enabled levels), append-only with 5 MB × 5 rotation
+  to eliminate multi-process file rotation races on Windows
 - Default log level is **`info`**; opt into verbose locator/step timings with
   `LOG_LEVEL=debug`; optional structured output with `LOG_FORMAT=json`
+- Formatters are attached per transport so `skipWhenNoConsole()` always runs before
+  `stripInternalFlags()` removes `info.noConsole` in JSON mode
 - Every line includes `[pid:<pid>] [<id8>]`, where `<id8>` matches
-  `reports/artifacts/trace-<id>.zip` (full scenario name prints on `START`,
+  `reports/artifacts/trace-<id>-<timestamp>.zip` (full scenario name prints on `START`,
   `PASSED`, and `FAIL`)
 - CI detection uses: `!process.stdout.isTTY`, `CI`, `JENKINS_URL`, `BUILD_ID`
 - Error sanitization is shared in `core/utils/error-sanitizer.ts` (used by both
@@ -142,11 +144,16 @@ managing Playwright `storageState` JSON files used for auth session reuse.
 for auth state across all products, so every product that needs authentication
 uses a consistent, predictable path pattern.
 
-**The naming convention (will not change):**
+**The naming convention (lowercased by `StorageManager`):**
 ```
 .state/{product}_{env}_{persona}.json
 ```
-Example: `.state/SauceDemo_qa_default.json`
+Example: `.state/saucedemo_qa_default.json`
+
+`getStoragePath()` is read-only and never creates `.state/`; call
+`StorageManager.ensureStateDir()` before writing a state file. Core `Before`
+never falls back to another product's file, and skips `storageState` on
+scenarios tagged `@login` or `@no-auth`.
 
 > ⚠️ **Agent rule:** Read [`core/auth/storage-manager.ts`](../core/auth/storage-manager.ts)
 > for current static methods before implementing any auth-related file logic.
@@ -180,9 +187,11 @@ process (skipping intermediate retry attempts).
 ## `core/reporting/generate-report.ts`
 
 **What it is:** A standalone Node script (run via `tsx`) that auto-discovers all
-`reports/*-report.json` files produced by Cucumber, sanitizes error messages
-via `core/utils/error-sanitizer.ts`, and generates a rich HTML report at
-`reports/html-report/` using `multiple-cucumber-html-reporter`.
+`reports/*-report.json` files produced by Cucumber, sanitizes `before`, `steps`,
+and `after` error messages via `core/utils/error-sanitizer.ts` into a temporary
+`reports/.sanitized/` staging directory (leaving raw JSON untouched), reads
+`reports/run-meta.json` for real browser metadata, and generates a rich HTML
+report at `reports/html-report/` using `multiple-cucumber-html-reporter`.
 
 **Run via:** `npm run report`
 
